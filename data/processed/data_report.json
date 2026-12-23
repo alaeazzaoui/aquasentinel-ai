@@ -1,0 +1,21 @@
+{
+  "rows_raw": 3276,
+  "rows_clean": 3276,
+  "duplicates_removed": 0,
+  "out_of_range_set_to_nan": 0,
+  "missing_values": {
+    "ph": 491,
+    "Hardness": 0,
+    "Solids": 0,
+    "Chloramines": 0,
+    "Sulfate": 781,
+    "Conductivity": 0,
+    "Organic_carbon": 0,
+    "Trihalomethanes": 162,
+    "Turbidity": 0
+  },
+  "train_rows": 2620,
+  "test_rows": 656,
+  "train_positive_rate": 0.3901,
+  "test_positive_rate": 0.3902
+}
