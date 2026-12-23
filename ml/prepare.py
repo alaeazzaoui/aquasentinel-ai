@@ -50,8 +50,8 @@ def main() -> None:
 
     out = ROOT / "data" / "processed"
     out.mkdir(parents=True, exist_ok=True)
-    train.to_csv(out / "train.csv", index=False)
-    test.to_csv(out / "test.csv", index=False)
+    train.to_csv(out / "train.csv", index=False, lineterminator="\n")
+    test.to_csv(out / "test.csv", index=False, lineterminator="\n")
 
     report = {
         "rows_raw": n_raw,
@@ -64,7 +64,7 @@ def main() -> None:
         "train_positive_rate": round(float(train[target].mean()), 4),
         "test_positive_rate": round(float(test[target].mean()), 4),
     }
-    with open(out / "data_report.json", "w", encoding="utf-8") as f:
+    with open(out / "data_report.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=2)
     print(json.dumps(report, indent=2))
 

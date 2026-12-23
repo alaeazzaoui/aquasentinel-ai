@@ -1,0 +1,5 @@
+# Fins de ligne LF partout : les hash DVC (dvc.lock) restent identiques sous Windows et Linux (CI)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ows text eol=lf

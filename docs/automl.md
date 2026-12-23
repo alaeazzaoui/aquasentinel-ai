@@ -17,12 +17,27 @@ métriques de test, modèle enregistré et tag `data_version` (hash DVC du datas
 |---|---|---|---|---|
 | Orange — Gradient Boosting (CV) | 0.648 | — | — | 0.655 |
 | baseline | 0.675 | **0.514** | **0.473** | 0.651 |
-| flaml | **0.693** | 0.318 | 0.199 | 0.666 |
-| h2o | 0.677 | 0.425 | 0.309 | **0.674** |
+| flaml | 0.674 – 0.693 | 0.32 – 0.42 | 0.20 – 0.30 | 0.666 – 0.674 |
+| h2o | **0.677** | 0.425 | 0.309 | **0.674** |
 
-- Meilleur modèle déployable (critère ROC AUC) : **FLAML** → `models/model.joblib`.
-- Les résultats FLAML varient légèrement d'un run à l'autre (recherche limitée dans le temps).
-- Le Recall de FLAML est faible au seuil 0,5 : le seuil de décision pourra être ajusté.
+- Le meilleur modèle déployable (critère ROC AUC) change d'un run à l'autre entre baseline et
+  FLAML : FLAML cherche pendant un temps limité, ses résultats varient. Les écarts sont faibles
+  (≈ 0,02 d'AUC) : le dataset est difficile.
+- Le Recall est faible au seuil 0,5 : le seuil de décision pourra être ajusté.
+
+## Étape 5 — Registre MLflow et promotion
+
+Étape DVC `register` (`ml/register.py`) :
+
+1. Le meilleur modèle déployable devient une version de `water-potability` (alias `candidate`),
+   avec ses tags : approche, roc_auc, f1, recall, data_version (hash DVC).
+2. Règle de promotion (`params.yaml > register`) : alias `production` seulement si
+   ROC AUC ≥ `min_roc_auc` (0,65) **et** ROC AUC ≥ celle de la production + `min_improvement`.
+3. Sinon la production ne change pas ; la version est marquée `decision=rejected` avec la raison.
+4. Le modèle `models:/water-potability@production` est rechargé et testé ; décision dans
+   `reports/registry.json`.
+
+L'API (étape 7) chargera toujours `models:/water-potability@production`.
 
 ## Notes techniques
 

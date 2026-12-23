@@ -34,3 +34,8 @@ train:
 
 evaluate:
   threshold: 0.5
+
+register:
+  model_name: water-potability
+  min_roc_auc: 0.65        # en dessous : jamais promu
+  min_improvement: 0.0     # gain de ROC AUC exigé par rapport à la production
