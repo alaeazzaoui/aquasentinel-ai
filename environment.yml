@@ -17,7 +17,7 @@ dependencies:
       - mlflow
       # AutoML
       - flaml[automl]
-      - h2o
+      - h2o==3.46.0.12        # derniere version open source (3.48+ exige une licence)
       # IoT / streaming
       - paho-mqtt>=2.0
       - confluent-kafka
