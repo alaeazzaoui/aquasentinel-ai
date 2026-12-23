@@ -1,0 +1,107 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m ml.prepare
+    deps:
+    - path: data/raw/water_potability.csv
+      hash: md5
+      md5: a5eeae83d792e40da6c2f9e1eab945fc
+      size: 525187
+    - path: ml/common.py
+      hash: md5
+      md5: 2d056a43e6100254281d615710a89862
+      size: 431
+    - path: ml/prepare.py
+      hash: md5
+      md5: 21247ca2282ff2103dcdcd9de63f71f5
+      size: 2344
+    params:
+      params.yaml:
+        data:
+          raw: data/raw/water_potability.csv
+          target: Potability
+        prepare:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/processed/data_report.json
+      hash: md5
+      md5: 2e6444d10387f305c6b36e1373484c04
+      size: 445
+    - path: data/processed/test.csv
+      hash: md5
+      md5: bce9b88e52c781cdadbfd10942bd8739
+      size: 105215
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9d4252569435ba6d72e6ddd81ce0b1fc
+      size: 420077
+  train:
+    cmd: python -m ml.train
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9d4252569435ba6d72e6ddd81ce0b1fc
+      size: 420077
+    - path: ml/common.py
+      hash: md5
+      md5: 2d056a43e6100254281d615710a89862
+      size: 431
+    - path: ml/train.py
+      hash: md5
+      md5: 35ae1de6b193d832e2ec736f7dd94316
+      size: 1547
+    params:
+      params.yaml:
+        train:
+          impute_strategy: median
+          n_estimators: 300
+          max_depth: 12
+          min_samples_leaf: 2
+          class_weight: balanced
+          random_state: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 68c7d5462b0e7a30bcc48dcc933961e9
+      size: 8649730
+  evaluate:
+    cmd: python -m ml.evaluate
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: bce9b88e52c781cdadbfd10942bd8739
+      size: 105215
+    - path: ml/common.py
+      hash: md5
+      md5: 2d056a43e6100254281d615710a89862
+      size: 431
+    - path: ml/evaluate.py
+      hash: md5
+      md5: 9419afa6266f13123392a1face7de4c7
+      size: 2009
+    - path: models/model.joblib
+      hash: md5
+      md5: 68c7d5462b0e7a30bcc48dcc933961e9
+      size: 8649730
+    params:
+      params.yaml:
+        evaluate:
+          threshold: 0.5
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: a9fe1bcb14bf7352a145d06fba0fc080
+      size: 131
+    - path: reports/pr.csv
+      hash: md5
+      md5: 012eb5c7a28863cb1446436e2a80075f
+      size: 19038
+    - path: reports/predictions.csv
+      hash: md5
+      md5: f98e4a3a3caefc52b70fa19e8b853bdb
+      size: 3298
+    - path: reports/roc.csv
+      hash: md5
+      md5: 4f2567a735eb05e4c25dc99b7040831c
+      size: 5118

@@ -1,0 +1,18 @@
+data:
+  raw: data/raw/water_potability.csv
+  target: Potability
+
+prepare:
+  test_size: 0.2
+  random_state: 42
+
+train:
+  impute_strategy: median
+  n_estimators: 300
+  max_depth: 12
+  min_samples_leaf: 2
+  class_weight: balanced
+  random_state: 42
+
+evaluate:
+  threshold: 0.5
