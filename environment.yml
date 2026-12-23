@@ -1,0 +1,36 @@
+name: aquasentinel
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      # Données / ML
+      - numpy
+      - pandas
+      - scikit-learn
+      - matplotlib
+      - seaborn
+      - kaggle
+      # MLOps
+      - dvc
+      - mlflow
+      # AutoML
+      - flaml[automl]
+      - h2o
+      # IoT / streaming
+      - paho-mqtt>=2.0
+      - confluent-kafka
+      # Base de données
+      - sqlalchemy>=2.0
+      - psycopg2-binary
+      # API
+      - fastapi
+      - uvicorn[standard]
+      - pydantic>=2
+      - pydantic-settings
+      # Qualité / tests
+      - pytest
+      - httpx
+      - ruff
+      - python-dotenv

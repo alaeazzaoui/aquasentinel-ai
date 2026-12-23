@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets / environnement
+.env
+*.env
+!.env.example
+kaggle.json
+
+# Données et modèles : suivis par DVC (DVC crée lui-même les .gitignore nécessaires
+# et Git ne garde que les fichiers .dvc / dvc.lock)
+
+# MLflow / H2O
+mlruns/
+mlartifacts/
+mlflow.db
+h2o_logs/
+*.h2o
+
+# Node / React
+node_modules/
+web/dist/
+web/build/
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Wokwi build
+wokwi/.pio/
