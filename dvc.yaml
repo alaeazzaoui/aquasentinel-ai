@@ -1,0 +1,64 @@
+stages:
+  prepare:
+    cmd: python -m ml.prepare
+    deps:
+      - ml/prepare.py
+      - ml/common.py
+      - data/raw/water_potability.csv
+    params:
+      - data
+      - prepare
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+    metrics:
+      - data/processed/data_report.json:
+          cache: false
+
+  train:
+    cmd: python -m ml.train
+    deps:
+      - ml/train.py
+      - ml/common.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    params:
+      - train
+      - mlflow
+      - evaluate.threshold
+    outs:
+      - models/model.joblib
+      - models/h2o
+    metrics:
+      - reports/model_comparison.json:
+          cache: false
+    plots:
+      - reports/h2o_leaderboard.csv:
+          cache: false
+
+  evaluate:
+    cmd: python -m ml.evaluate
+    deps:
+      - ml/evaluate.py
+      - ml/common.py
+      - models/model.joblib
+      - data/processed/test.csv
+    params:
+      - evaluate
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/roc.csv:
+          x: fpr
+          y: tpr
+          cache: false
+      - reports/pr.csv:
+          x: recall
+          y: precision
+          cache: false
+      - reports/predictions.csv:
+          template: confusion
+          x: actual
+          y: predicted
+          cache: false

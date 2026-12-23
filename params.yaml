@@ -1,0 +1,36 @@
+data:
+  raw: data/raw/water_potability.csv
+  target: Potability
+
+prepare:
+  test_size: 0.2
+  random_state: 42
+
+mlflow:
+  experiment: aquasentinel-water-potability
+
+train:
+  random_state: 42
+  # Approches entraînées et comparées (retirer h2o pour aller plus vite)
+  models: [baseline, flaml, h2o]
+
+  baseline:
+    impute_strategy: median
+    n_estimators: 300
+    max_depth: 12
+    min_samples_leaf: 2
+    class_weight: balanced
+
+  flaml:
+    metric: roc_auc
+    time_budget: 120          # secondes
+    estimator_list: [lgbm, xgboost, rf, extra_tree, lrl1]
+
+  h2o:
+    max_runtime_secs: 180
+    max_models: 20
+    max_mem_size: 2G
+    exclude_algos: [DeepLearning]
+
+evaluate:
+  threshold: 0.5

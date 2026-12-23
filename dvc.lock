@@ -1,0 +1,147 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m ml.prepare
+    deps:
+    - path: data/raw/water_potability.csv
+      hash: md5
+      md5: a5eeae83d792e40da6c2f9e1eab945fc
+      size: 525187
+    - path: ml/common.py
+      hash: md5
+      md5: 2d056a43e6100254281d615710a89862
+      size: 431
+    - path: ml/prepare.py
+      hash: md5
+      md5: 21247ca2282ff2103dcdcd9de63f71f5
+      size: 2344
+    params:
+      params.yaml:
+        data:
+          raw: data/raw/water_potability.csv
+          target: Potability
+        prepare:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/processed/data_report.json
+      hash: md5
+      md5: 2e6444d10387f305c6b36e1373484c04
+      size: 445
+    - path: data/processed/test.csv
+      hash: md5
+      md5: bce9b88e52c781cdadbfd10942bd8739
+      size: 105215
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9d4252569435ba6d72e6ddd81ce0b1fc
+      size: 420077
+  train:
+    cmd: python -m ml.train
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: bce9b88e52c781cdadbfd10942bd8739
+      size: 105215
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9d4252569435ba6d72e6ddd81ce0b1fc
+      size: 420077
+    - path: ml/common.py
+      hash: md5
+      md5: 2d056a43e6100254281d615710a89862
+      size: 431
+    - path: ml/train.py
+      hash: md5
+      md5: d2bd82e6f6f151243bfe826611e5e3e3
+      size: 9073
+    params:
+      params.yaml:
+        evaluate.threshold: 0.5
+        mlflow:
+          experiment: aquasentinel-water-potability
+        train:
+          random_state: 42
+          models:
+          - baseline
+          - flaml
+          - h2o
+          baseline:
+            impute_strategy: median
+            n_estimators: 300
+            max_depth: 12
+            min_samples_leaf: 2
+            class_weight: balanced
+          flaml:
+            metric: roc_auc
+            time_budget: 120
+            estimator_list:
+            - lgbm
+            - xgboost
+            - rf
+            - extra_tree
+            - lrl1
+          h2o:
+            max_runtime_secs: 180
+            max_models: 20
+            max_mem_size: 2G
+            exclude_algos:
+            - DeepLearning
+    outs:
+    - path: models/h2o
+      hash: md5
+      md5: b873b7ca502723d6d0c21548aa7d9463.dir
+      size: 7091185
+      nfiles: 1
+    - path: models/model.joblib
+      hash: md5
+      md5: 8cba978acf681bf84e00cb1abad28883
+      size: 24033407
+    - path: reports/h2o_leaderboard.csv
+      hash: md5
+      md5: 7646bc72a252dae521e0927e7885ec72
+      size: 3456
+    - path: reports/model_comparison.json
+      hash: md5
+      md5: 99ecbe66d3665edab3d5744803bb3f1d
+      size: 922
+  evaluate:
+    cmd: python -m ml.evaluate
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: bce9b88e52c781cdadbfd10942bd8739
+      size: 105215
+    - path: ml/common.py
+      hash: md5
+      md5: 2d056a43e6100254281d615710a89862
+      size: 431
+    - path: ml/evaluate.py
+      hash: md5
+      md5: 9419afa6266f13123392a1face7de4c7
+      size: 2009
+    - path: models/model.joblib
+      hash: md5
+      md5: 8cba978acf681bf84e00cb1abad28883
+      size: 24033407
+    params:
+      params.yaml:
+        evaluate:
+          threshold: 0.5
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 4a266e8f5ba966eb53f51049b87f6411
+      size: 131
+    - path: reports/pr.csv
+      hash: md5
+      md5: 7bffe4ab7147a5b48f1b3c2357897428
+      size: 19258
+    - path: reports/predictions.csv
+      hash: md5
+      md5: 33d8e0b70f5cab38a6e6a9651647e085
+      size: 3298
+    - path: reports/roc.csv
+      hash: md5
+      md5: bc0435c04dd4d9595f90bfde1e8d3dbe
+      size: 5274
