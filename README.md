@@ -6,6 +6,27 @@ du Machine Learning et une chaîne MLOps complète.
 > ⚠️ Projet académique. Les données des stations sont simulées et les prédictions ne constituent
 > en aucun cas un diagnostic officiel de potabilité ou de contamination.
 
+![Dashboard AquaSentinel](docs/images/web_overview.png)
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [docs/rapport.md](docs/rapport.md) | rapport complet du projet |
+| [docs/demo.md](docs/demo.md) | script de démonstration et questions probables |
+| [docs/dataset.md](docs/dataset.md) · [docs/orange.md](docs/orange.md) | données et exploration Orange |
+| [docs/automl.md](docs/automl.md) | entraînement, AutoML, registre MLflow |
+| [k8s/README.md](k8s/README.md) · [wokwi/README.md](wokwi/README.md) · [web/README.md](web/README.md) · [mobile/README.md](mobile/README.md) | déploiement et composants |
+
+## Résultats (jeu de test, 656 échantillons)
+
+| Approche | ROC AUC | F1 | Rappel | Accuracy |
+|---|---|---|---|---|
+| Orange — Gradient Boosting (CV, référence) | 0,647 | 0,361 | 0,256 | 0,647 |
+| Baseline Random Forest | 0,675 | **0,514** | **0,473** | 0,651 |
+| H2O AutoML | 0,677 | 0,425 | 0,309 | **0,674** |
+| **FLAML AutoML — en production (v2)** | **0,693** | 0,318 | 0,199 | 0,666 |
+
 ## Architecture
 
 ```
@@ -19,6 +40,8 @@ ESP32 simulé (Wokwi) ───────────────────�
                                                               PostgreSQL
                                                                    ▼
                        MLflow (registre) ──► FastAPI ──► React (web) + React Native/Expo (mobile)
+                              ▲
+     surveillance de dérive ──┴── réentraînement (DVC) + règle de promotion
 ```
 
 ## Stack
@@ -93,7 +116,7 @@ python -m ml.retrain --force     # démonstration : réentraînement + comparais
 Une variable dérive si sa moyenne s'écarte de plus de 0,5 écart-type de l'entraînement ou si plus
 de 10 % des valeurs sortent de l'intervalle [p1, p99] (seuils dans `params.yaml`, section `drift`).
 L'API expose le calcul en direct (`GET /api/v1/mlops/drift`), affiché dans la page MLOps.
-Démonstration : `python -m simulator.command ST-001 set_scenario gradual_drift`.
+Démonstration : `python -m simulator.command ST-001 set_scenario gradual_drift` (dérive détectée en ≈ 6 min).
 
 ## Docker
 

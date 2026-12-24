@@ -189,7 +189,7 @@ stages:
     params:
       params.yaml:
         drift:
-          window: 500
+          window: 200
           bins: 10
           min_samples: 100
           mean_shift_threshold: 0.5
@@ -198,6 +198,6 @@ stages:
     outs:
     - path: models/serving
       hash: md5
-      md5: 6a98603540eef7fa616fc6dc20cb49ac.dir
+      md5: c6b34c996f5e53297378a22d95228ada.dir
       size: 21045039
       nfiles: 3
