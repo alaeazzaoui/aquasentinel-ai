@@ -1,0 +1,1074 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AquaSentinel AI — Soutenance MLOps</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>/* AquaSentinel AI — thème « eau pure » de l'application */
+:root {
+  --ink: #12304f;
+  --ink2: #4f6378;
+  --blue: #1b7fcc;
+  --blue-t: #156bb0;
+  --navy: #0c4a80;
+  --deep: #0a3a68;
+  --teal: #2bb5a5;
+  --violet: #6a4ce2;
+  --page: #f4f7fa;
+  --card: #fdfefe;
+  --mist: #e8f0f8;
+  --line: #dbe5ef;
+  --on-dark: #eef6fc;
+  --on-dark2: #c3dcf0;
+  --glow: #bfeef0;
+  --good: #0a8a1d;
+  --warn: #a35a00;
+}
+
+body { font-family: 'Open Sans', Arial, sans-serif; color: var(--ink); }
+
+section {
+  box-sizing: border-box;
+  padding: 128px 128px 160px;
+  background: var(--page);
+  color: var(--ink);
+  counter-increment: page;
+}
+section.dark {
+  padding: 128px;
+  background: linear-gradient(135deg, #145f9e 0%, #0c4a80 55%, #0a3a68 100%);
+  color: var(--on-dark);
+}
+
+/* ---------- animations (règle simple = état final) ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0px); } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: scale(1); } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes slidein { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes wavein { from { opacity: 0; transform: translateX(-160px); } to { opacity: 1; transform: translateX(0px); } }
+@keyframes floatin { from { opacity: 0; transform: translateY(60px) scale(0.9); } to { opacity: 1; transform: translateY(0px) scale(1); } }
+
+.a { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 110ms + 120ms); }
+.f { animation: fadein 0.9s ease both; animation-delay: calc(var(--i, 0) * 110ms + 120ms); }
+.p { animation: pop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+.s { animation: slidein 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 120ms + 150ms); }
+
+/* ---------- en-tête de slide ---------- */
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--blue-t);
+}
+.dark .eyebrow { color: var(--glow); }
+h2.title {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.bar {
+  width: 112px;
+  height: 8px;
+  margin: 24px 0 40px;
+  border-radius: 4px;
+  background: var(--teal);
+  transform-origin: left center;
+  animation: grow 0.8s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ---------- pied de page ---------- */
+.foot {
+  position: absolute;
+  left: 128px;
+  top: 952px;
+  width: 1664px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.foot p { margin: 0; font-size: 24px; color: var(--ink2); }
+.foot .brand { font-weight: 700; color: var(--blue-t); letter-spacing: 0.06em; }
+
+/* ---------- texte ---------- */
+.lead { margin: 0; font-size: 28px; line-height: 1.5; color: var(--ink2); }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+/* ---------- cartes ---------- */
+.card {
+  box-sizing: border-box;
+  padding: 40px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 14px 36px rgba(12, 74, 128, 0.09);
+}
+.card h3 { margin: 0 0 12px; font-size: 40px; font-weight: 800; line-height: 1.15; color: var(--ink); }
+.card .txt { margin: 0; font-size: 28px; line-height: 1.45; color: var(--ink2); }
+.chip {
+  width: 84px;
+  height: 84px;
+  margin-bottom: 28px;
+  border-radius: 22px;
+  background: var(--mist);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chip x-icon { width: 44px; height: 44px; color: var(--blue); }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+
+/* ---------- couverture ---------- */
+.cover-col { display: flex; flex-direction: column; justify-content: space-between; height: 824px; width: 1080px; }
+.logo { display: flex; align-items: center; gap: 22px; }
+.logo-mark {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.word { margin: 0; font-size: 32px; letter-spacing: 0.04em; color: var(--on-dark); }
+.word-sub { margin: 4px 0 0; font-size: 24px; font-weight: 700; letter-spacing: 0.28em; color: var(--glow); }
+h1.hero { margin: 0; font-size: 112px; font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; color: var(--on-dark); }
+.hero-sub { margin: 28px 0 0; font-size: 40px; font-weight: 300; line-height: 1.3; color: var(--on-dark2); }
+.who { display: flex; gap: 72px; }
+.who .k { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--glow); }
+.who .v { margin: 0; font-size: 32px; font-weight: 600; color: var(--on-dark); }
+.drop-art { position: absolute; left: 1240px; top: 150px; width: 560px; height: 640px; }
+.waves { position: absolute; left: 0px; top: 840px; width: 1920px; height: 240px; }
+.waves .w1 { animation: wavein 1.6s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.waves .w2 { animation: wavein 1.9s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* ---------- enjeu ---------- */
+.goal {
+  margin-top: 40px;
+  box-sizing: border-box;
+  padding: 28px 40px;
+  border-radius: 20px;
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.goal x-icon { width: 44px; height: 44px; color: var(--glow); }
+.goal p { margin: 0; font-size: 32px; font-weight: 600; color: var(--on-dark); }
+
+/* ---------- outils ---------- */
+.tools { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 24px; }
+.tool {
+  box-sizing: border-box;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--blue);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 10px 26px rgba(12, 74, 128, 0.07);
+}
+.tool.alt { border-top: 6px solid var(--teal); }
+.tool h3 { margin: 0 0 8px; font-size: 32px; font-weight: 800; color: var(--ink); }
+.tool p { margin: 0; font-size: 24px; line-height: 1.35; color: var(--ink2); }
+.legend { margin-top: 28px; display: flex; gap: 40px; }
+.legend p { margin: 0; font-size: 24px; color: var(--ink2); display: flex; align-items: center; gap: 12px; }
+.sw { width: 28px; height: 8px; border-radius: 4px; }
+
+/* ---------- architecture ---------- */
+.lane-label { margin: 0 0 16px; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-t); }
+.lane { display: flex; align-items: stretch; gap: 0px; margin-bottom: 44px; }
+.node {
+  box-sizing: border-box;
+  width: 236px;
+  padding: 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 10px 26px rgba(12, 74, 128, 0.08);
+}
+.node.hl { background: var(--navy); border: 1px solid var(--navy); }
+.node h3 { margin: 0 0 6px; font-size: 28px; font-weight: 800; color: var(--ink); }
+.node p { margin: 0; font-size: 24px; line-height: 1.3; color: var(--ink2); }
+.node.hl h3 { color: var(--on-dark); }
+.node.hl p { color: var(--on-dark2); }
+.arr { width: 50px; display: flex; align-items: center; justify-content: center; }
+.arr x-shape { width: 34px; height: 18px; background: var(--teal); }
+.note { margin: 0; font-size: 28px; line-height: 1.45; color: var(--ink2); }
+.tools-wrap { display: grid; grid-template-columns: 1180px 1fr; gap: 48px; }
+.tools4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
+.extras { display: flex; flex-direction: column; gap: 20px; }
+.extras .tool { padding: 20px 26px; }
+
+/* ---------- chiffres ---------- */
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; margin-bottom: 32px; }
+.stat {
+  box-sizing: border-box;
+  padding: 30px 34px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 10px 26px rgba(12, 74, 128, 0.07);
+}
+.stat .n { margin: 0; font-size: 112px; font-weight: 800; line-height: 1.02; color: var(--blue-t); letter-spacing: -0.02em; }
+.stat .l { margin: 8px 0 0; font-size: 24px; line-height: 1.3; color: var(--ink2); }
+
+/* ---------- étapes ---------- */
+.split { display: grid; grid-template-columns: 860px 1fr; gap: 44px; align-items: start; }
+.steps { display: flex; flex-direction: column; gap: 26px; }
+.step { display: flex; gap: 24px; align-items: flex-start; }
+.num {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 28px;
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.num p { margin: 0; font-size: 28px; font-weight: 800; color: var(--on-dark); }
+.step h3 { margin: 6px 0 6px; font-size: 32px; font-weight: 800; color: var(--ink); }
+.step p.d { margin: 0; font-size: 24px; line-height: 1.4; color: var(--ink2); }
+.shot {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 22px 50px rgba(12, 74, 128, 0.16);
+  background: var(--card);
+}
+.cap { margin: 16px 0 0; font-size: 24px; color: var(--ink2); }
+
+/* ---------- données ---------- */
+.facts { display: flex; flex-direction: column; gap: 26px; }
+.kv { display: flex; gap: 48px; }
+.kv .n { margin: 0; font-size: 64px; font-weight: 800; color: var(--blue-t); line-height: 1.05; }
+.kv .l { margin: 4px 0 0; font-size: 24px; color: var(--ink2); }
+.split-bar { display: flex; height: 56px; border-radius: 14px; overflow: hidden; }
+.seg { display: flex; align-items: center; box-sizing: border-box; padding: 0 20px; transform-origin: left center; animation: grow 0.9s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.seg p { margin: 0; font-size: 24px; font-weight: 700; white-space: nowrap; }
+.fact { margin: 0; font-size: 28px; line-height: 1.45; color: var(--ink2); }
+.fact b { color: var(--ink); }
+
+/* ---------- graphique AUC ---------- */
+.crow { display: grid; grid-template-columns: 440px 1000px 1fr; align-items: center; margin-bottom: 26px; }
+.crow .nm { margin: 0; font-size: 28px; font-weight: 800; color: var(--ink); }
+.crow .sb { margin: 2px 0 0; font-size: 24px; color: var(--ink2); }
+.track { position: relative; width: 1000px; height: 48px; border-radius: 10px; background: var(--mist); }
+.fill { position: absolute; left: 0px; top: 0px; height: 48px; border-radius: 10px; background: var(--blue); transform-origin: left center; animation: grow 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 160ms + 350ms); }
+.fill.prod { background: var(--violet); }
+.crow .val { margin: 0 0 0 24px; font-size: 32px; font-weight: 800; color: var(--ink); }
+.axis { position: relative; margin-left: 440px; width: 1000px; height: 40px; border-top: 2px solid var(--line); }
+.axis p { position: absolute; top: 8px; width: 120px; margin: 0 0 0 -60px; text-align: center; font-size: 24px; color: var(--ink2); }
+.minis { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; margin-top: 28px; }
+.mini { box-sizing: border-box; padding: 22px 28px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.mini p { margin: 0; font-size: 24px; line-height: 1.4; color: var(--ink2); }
+.mini b { color: var(--ink); }
+
+/* ---------- seuil ---------- */
+.big { box-sizing: border-box; padding: 36px 40px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 14px 36px rgba(12, 74, 128, 0.09); }
+.big .k { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-t); }
+.big .was { margin: 14px 0 0; font-size: 28px; color: var(--ink2); }
+.big .now { margin: 6px 0 0; font-size: 112px; font-weight: 800; line-height: 1.02; letter-spacing: -0.02em; color: var(--navy); }
+.big .at { margin: 14px 0 0; font-size: 24px; color: var(--ink2); }
+.band { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.band .it { display: flex; gap: 20px; align-items: flex-start; box-sizing: border-box; padding: 26px 30px; border-radius: 20px; background: var(--mist); }
+.band x-icon { width: 40px; height: 40px; color: var(--blue); flex-shrink: 0; }
+.band p { margin: 0; font-size: 26px; line-height: 1.45; color: var(--ink); }
+
+/* ---------- registre ---------- */
+.steps6 { display: flex; margin-bottom: 36px; }
+.steps6 .node h3 { font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 600; }
+.vrow { display: grid; grid-template-columns: 1fr 210px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.vrow p { margin: 0; font-size: 28px; color: var(--ink); }
+.vrow .mono { font-weight: 600; }
+.badge { display: flex; align-items: center; gap: 10px; box-sizing: border-box; padding: 8px 18px; border-radius: 999px; }
+.badge x-icon { width: 26px; height: 26px; }
+.badge p { margin: 0; font-size: 24px; font-weight: 700; }
+.badge.ok { background: #e3f5e6; }
+.badge.ok x-icon { color: #0a8a1d; }
+.badge.ok p { color: #0a6b17; }
+.badge.no { background: #fff1d6; }
+.badge.no x-icon { color: #b36200; }
+.badge.no p { color: #8a4b00; }
+.small { margin: 16px 0 0; font-size: 24px; line-height: 1.4; color: var(--ink2); }
+.steps6 .node { width: 235px; }
+
+/* ---------- règles / endpoints ---------- */
+.rules { display: flex; flex-direction: column; gap: 18px; }
+.rule { display: flex; gap: 22px; align-items: center; box-sizing: border-box; padding: 20px 26px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.rule .ic { width: 64px; height: 64px; border-radius: 16px; background: var(--mist); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.rule .ic x-icon { width: 34px; height: 34px; color: var(--blue); }
+.rule h3 { margin: 0; font-size: 28px; font-weight: 800; color: var(--ink); }
+.rule p { margin: 4px 0 0; font-size: 24px; line-height: 1.35; color: var(--ink2); }
+.loop { display: flex; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+.loop p { margin: 0; box-sizing: border-box; padding: 10px 18px; border-radius: 999px; background: var(--navy); font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--on-dark); }
+.loop x-shape { width: 26px; height: 14px; background: var(--teal); }
+.ep { display: grid; grid-template-columns: 250px 1fr; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.ep .m { margin: 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 600; color: var(--blue-t); }
+.ep .t { margin: 0; font-size: 26px; color: var(--ink); }
+.ep .t span { color: var(--ink2); }
+.tags { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 24px; }
+.tag { box-sizing: border-box; padding: 10px 20px; border-radius: 999px; background: var(--mist); }
+.tag p { margin: 0; font-size: 24px; font-weight: 600; color: var(--navy); }
+.dash { display: grid; grid-template-columns: 980px 1fr; gap: 48px; align-items: start; }
+.mini h3 { margin: 0 0 8px; font-size: 30px; font-weight: 800; color: var(--ink); }
+.stack { display: flex; flex-direction: column; gap: 24px; }
+
+/* ---------- déploiement / CI / statement ---------- */
+.li { display: flex; gap: 16px; align-items: flex-start; margin-top: 14px; }
+.li x-icon { width: 30px; height: 30px; color: var(--teal); flex-shrink: 0; margin-top: 3px; }
+.li p { margin: 0; font-size: 26px; line-height: 1.4; color: var(--ink); }
+.code { margin-top: 24px; box-sizing: border-box; padding: 20px 34px; border-radius: 20px; background: var(--deep); display: flex; justify-content: space-between; align-items: center; }
+.code p { margin: 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 28px; color: var(--on-dark); }
+.code .c { font-family: 'Open Sans', Arial, sans-serif; font-size: 26px; color: var(--glow); }
+.jobs { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+.job { box-sizing: border-box; padding: 32px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 14px 36px rgba(12, 74, 128, 0.09); }
+.job .ok { width: 64px; height: 64px; border-radius: 50%; background: #e3f5e6; display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+.job .ok x-icon { width: 36px; height: 36px; color: var(--good); }
+.job h3 { margin: 0 0 10px; font-size: 32px; font-weight: 800; color: var(--ink); }
+.job p { margin: 0; font-size: 24px; line-height: 1.4; color: var(--ink2); }
+.job .st { margin-top: 16px; font-size: 24px; font-weight: 700; color: var(--good); }
+.flow { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.statement { display: flex; flex-direction: column; justify-content: center; height: 700px; }
+.statement h2 { margin: 0; font-size: 144px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--on-dark); }
+.statement .sub { margin: 36px 0 0; font-size: 40px; font-weight: 300; line-height: 1.4; color: var(--on-dark2); }
+.dark .eyebrow { color: var(--glow); }
+.pills { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 44px; max-width: 1400px; }
+.pill { box-sizing: border-box; padding: 14px 26px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(191, 238, 240, 0.35); }
+.pill p { margin: 0; font-size: 28px; font-weight: 600; color: var(--on-dark); }
+.ty { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin-top: 12px; }
+.persp .li x-icon { color: var(--violet); }
+.end-meta { display: flex; gap: 64px; margin-top: 56px; }
+.end-meta .k { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--glow); }
+.end-meta .v { margin: 8px 0 0; font-size: 32px; font-weight: 600; color: var(--on-dark); }
+.repo { margin: 40px 0 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 30px; color: var(--glow); }
+
+/* ---------- carte des outils (diagramme épinglé) ---------- */
+.map { position: relative; width: 1664px; height: 600px; }
+.an { position: absolute; box-sizing: border-box; padding: 14px 18px; border-radius: 18px; background: var(--card); border: 2px solid var(--line); box-shadow: 0 10px 26px rgba(12, 74, 128, 0.08); }
+.an h3 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.an p { margin: 4px 0 0; font-size: 22px; line-height: 1.3; color: var(--ink2); }
+.an.rt { border-color: #9cc8ec; }
+.an.ml { border-color: #c4b6f4; }
+.an.srv { background: var(--navy); border-color: var(--navy); }
+.an.srv h3 { color: var(--on-dark); }
+.an.srv p { color: var(--on-dark2); }
+.an.sup { background: var(--mist); border: 2px dashed #9fb4c8; box-shadow: none; }
+.vb { position: absolute; margin: 0; height: 28px; font-size: 22px; line-height: 28px; font-weight: 700; color: var(--ink); text-align: center; }
+.vb.l { text-align: left; }
+
+/* ---------- modèle ---------- */
+.mflow { display: flex; align-items: stretch; }
+.mstep { box-sizing: border-box; width: 294px; padding: 24px 22px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(12, 74, 128, 0.08); display: flex; flex-direction: column; }
+.mstep .no { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.12em; color: var(--teal); }
+.mstep h3 { margin: 6px 0 8px; font-size: 30px; font-weight: 800; line-height: 1.15; color: var(--ink); }
+.mstep .d { margin: 0; font-size: 22px; line-height: 1.4; color: var(--ink2); flex: 1; }
+.mstep .tl { margin: 14px 0 0; align-self: flex-start; box-sizing: border-box; padding: 6px 14px; border-radius: 999px; background: var(--mist); font-size: 22px; font-weight: 700; color: var(--navy); }
+.mstep.hl { background: var(--navy); border-color: var(--navy); }
+.mstep.hl h3 { color: var(--on-dark); }
+.mstep.hl .d { color: var(--on-dark2); }
+.mstep.hl .tl { background: rgba(255, 255, 255, 0.14); color: var(--on-dark); }
+.marr { width: 48px; display: flex; align-items: center; justify-content: center; }
+.marr x-shape { width: 32px; height: 18px; background: var(--teal); }
+.classes { display: grid; grid-template-columns: 1fr 420px 1fr; gap: 28px; margin-top: 36px; align-items: stretch; }
+.cls { display: flex; gap: 24px; align-items: center; box-sizing: border-box; padding: 24px 30px; border-radius: 22px; }
+.cls .bn { width: 88px; height: 88px; border-radius: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cls .bn p { margin: 0; font-size: 52px; font-weight: 800; color: #ffffff; }
+.cls h3 { margin: 0; font-size: 34px; font-weight: 800; color: var(--ink); }
+.cls .s { margin: 4px 0 0; font-size: 22px; line-height: 1.35; color: var(--ink2); }
+.cls.yes { background: #e3f5e6; }
+.cls.yes .bn { background: #0a8a1d; }
+.cls.no { background: #fdecea; }
+.cls.no .bn { background: #c0392b; }
+.rule2 { box-sizing: border-box; padding: 20px 26px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; }
+.rule2 p { margin: 0; font-size: 24px; line-height: 1.4; color: var(--ink); text-align: center; }
+.rule2 .big2 { font-size: 30px; font-weight: 800; color: var(--navy); }
+
+/* ---------- démarche ---------- */
+.phases { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+.phase { box-sizing: border-box; padding: 24px 24px 18px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(12, 74, 128, 0.08); }
+.phase .ph { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+.phase h3 { margin: 4px 0 12px; font-size: 30px; font-weight: 800; color: var(--ink); }
+.stp { display: flex; gap: 14px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.stp .k { width: 44px; height: 44px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.stp .k p { margin: 0; font-size: 20px; font-weight: 800; color: var(--on-dark); }
+.stp .k.plus { background: var(--violet); }
+.stp .t { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.stp .o { margin: 2px 0 0; font-size: 20px; line-height: 1.2; color: var(--ink2); }
+.gitband { margin-top: 20px; display: flex; gap: 18px; align-items: center; box-sizing: border-box; padding: 16px 26px; border-radius: 18px; background: var(--mist); }
+.gitband x-icon { width: 34px; height: 34px; color: var(--blue); flex-shrink: 0; }
+.gitband p { margin: 0; font-size: 24px; color: var(--ink); }
+
+/* ---------- topologie IoT ---------- */
+.an.gw { background: var(--navy); border-color: var(--navy); }
+.an.gw h3 { color: var(--on-dark); }
+.an.gw p { color: var(--on-dark2); }
+.an.esp { border-color: var(--teal); }
+.an.br { background: var(--deep); border-color: var(--deep); }
+.an.br h3 { color: var(--on-dark); }
+.an.br p { color: var(--glow); }
+.an .ls { margin: 6px 0 0; font-size: 22px; line-height: 1.45; color: var(--ink); }
+
+/* ---------- parcours d'une mesure ---------- */
+.mstep.sm h3 { font-size: 28px; }
+.lower { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 32px; }
+.topic { box-sizing: border-box; padding: 22px 28px; border-radius: 20px; background: var(--deep); }
+.topic .k2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--glow); }
+.topic .c { margin: 10px 0 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--on-dark); }
+.topic .e { margin: 8px 0 0; font-size: 22px; color: var(--on-dark2); }
+.back { box-sizing: border-box; padding: 22px 28px; border-radius: 20px; background: var(--card); border: 2px dashed #9fb4c8; }
+.back .k2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue-t); }
+.back .e { margin: 10px 0 0; font-size: 24px; line-height: 1.4; color: var(--ink); }
+
+/* ---------- workflow Orange ---------- */
+.owf { position: relative; width: 1664px; height: 450px; }
+.an.or { border-color: #f2b27a; }
+.an.or2 { background: #fff4ea; border-color: #f2b27a; }
+.wchips { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.wchip { box-sizing: border-box; padding: 6px 16px; border-radius: 999px; background: var(--mist); }
+.wchip p { margin: 0; font-size: 22px; font-weight: 600; color: var(--navy); }
+.an .row-h { display: flex; gap: 24px; align-items: center; }
+.foot .pg { font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 600; color: var(--ink2); }
+</style><style>x-icon,x-shape{display:inline-block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;width:32px;height:32px}x-icon[name="Check"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%206%209%2017l-5-5%22/%3E%3C/svg%3E")}x-icon[name="Lightbulb"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2018h6M10%2022h4M12%202a7%207%200%200%200-4%2012.7c.6.5%201%201.3%201%202.3h6c0-1%20.4-1.8%201-2.3A7%207%200%200%200%2012%202z%22/%3E%3C/svg%3E")}x-icon[name="Warning"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.3%203.9%201.8%2018a2%202%200%200%200%201.7%203h17a2%202%200%200%200%201.7-3L13.7%203.9a2%202%200%200%200-3.4%200zM12%209v4M12%2017h.01%22/%3E%3C/svg%3E")}x-icon[name="Link"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2013a5%205%200%200%200%207.5.5l3-3a5%205%200%200%200-7-7l-1.7%201.7%22/%3E%3Cpath%20d%3D%22M14%2011a5%205%200%200%200-7.5-.5l-3%203a5%205%200%200%200%207%207l1.7-1.7%22/%3E%3C/svg%3E")}x-icon[name="Activity"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2012h-4l-3%209L9%203l-3%209H2%22/%3E%3C/svg%3E")}x-icon[name="Tool"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14.7%206.3a1%201%200%200%200%200%201.4l1.6%201.6a1%201%200%200%200%201.4%200l3.8-3.8a6%206%200%200%201-7.9%207.9l-6.9%206.9a2.1%202.1%200%200%201-3-3l6.9-6.9a6%206%200%200%201%207.9-7.9z%22/%3E%3C/svg%3E")}x-icon[name="Settings"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M19.4%2015a1.7%201.7%200%200%200%20.3%201.8l.1.1a2%202%200%201%201-2.8%202.8l-.1-.1a1.7%201.7%200%200%200-1.8-.3%201.7%201.7%200%200%200-1%201.5V21a2%202%200%201%201-4%200v-.1a1.7%201.7%200%200%200-1.1-1.5%201.7%201.7%200%200%200-1.8.3l-.1.1a2%202%200%201%201-2.8-2.8l.1-.1a1.7%201.7%200%200%200%20.3-1.8%201.7%201.7%200%200%200-1.5-1H3a2%202%200%201%201%200-4h.1a1.7%201.7%200%200%200%201.5-1.1%201.7%201.7%200%200%200-.3-1.8l-.1-.1a2%202%200%201%201%202.8-2.8l.1.1a1.7%201.7%200%200%200%201.8.3H9a1.7%201.7%200%200%200%201-1.5V3a2%202%200%201%201%204%200v.1a1.7%201.7%200%200%200%201%201.5%201.7%201.7%200%200%200%201.8-.3l.1-.1a2%202%200%201%201%202.8%202.8l-.1.1a1.7%201.7%200%200%200-.3%201.8V9a1.7%201.7%200%200%200%201.5%201H21a2%202%200%201%201%200%204h-.1a1.7%201.7%200%200%200-1.5%201z%22/%3E%3C/svg%3E")}x-icon[name="Cloud"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M17.5%2019H9a7%207%200%201%201%206.7-9h1.8a4.5%204.5%200%201%201%200%209z%22/%3E%3C/svg%3E")}x-icon[name="Clock"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22/%3E%3Cpath%20d%3D%22M12%206v6l4%202%22/%3E%3C/svg%3E")}x-icon[name="Chart"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203v18h18%22/%3E%3Cpath%20d%3D%22M18%2017V9M13%2017V5M8%2017v-3%22/%3E%3C/svg%3E")}x-shape[kind="arrow-right"]{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2034%2018%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%206h22V0l12%209-12%209v-6H0z%27/%3E%3C/svg%3E")}x-connector{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;border:0 solid transparent;pointer-events:none}x-connector svg{position:absolute;left:0;top:0;overflow:visible}
+html,body{margin:0;height:100%;background:#0b1e33;overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#deck>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none}
+#deck>section.on{display:block}
+aside{display:none}
+#hud{position:fixed;right:16px;bottom:12px;color:#9fb6cc;font:14px 'Open Sans',sans-serif;opacity:.6}
+@media print{@page{size:1920px 1080px;margin:0}html,body{height:auto;overflow:visible;background:none}#hud{display:none}
+ #deck{position:static;transform:none!important}#deck>section{display:block!important;position:relative;page-break-after:always;break-after:page}
+ *{animation:none!important}}
+</style></head><body><div id="deck"><section id="cover" class="dark" lang="fr" data-transition="fade">
+<div class="waves">
+<div class="w1" style="position:absolute;left:0px;top:0px;width:1920px;height:240px;"><svg width="1920" height="240" viewBox="0 0 1920 240" data-alt="decorative"><path d="M0 90 C 240 40 480 140 720 90 C 960 40 1200 140 1440 90 C 1640 50 1800 110 1920 80 L1920 240 L0 240 Z" fill="#ffffff" fill-opacity="0.07"/></svg></div>
+<div class="w2" style="position:absolute;left:0px;top:0px;width:1920px;height:240px;"><svg width="1920" height="240" viewBox="0 0 1920 240" data-alt="decorative"><path d="M0 150 C 260 110 520 190 780 150 C 1040 110 1300 190 1560 150 C 1720 125 1840 160 1920 145 L1920 240 L0 240 Z" fill="#2bb5a5" fill-opacity="0.22"/></svg></div>
+</div>
+<div class="drop-art" style="animation:floatin 1.2s 0.35s cubic-bezier(0.2,0.8,0.2,1) both;">
+<svg width="560" height="640" viewBox="0 0 560 640" data-alt="decorative">
+<defs>
+<linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.06"/></linearGradient>
+<linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb5a5" stop-opacity="0.85"/><stop offset="1" stop-color="#1b7fcc" stop-opacity="0.9"/></linearGradient>
+<clipPath id="dc"><path d="M280 30 C 280 30 70 300 70 420 A 210 210 0 0 0 490 420 C 490 300 280 30 280 30 Z"/></clipPath>
+</defs>
+<circle cx="280" cy="420" r="262" fill="none" stroke="#bfeef0" stroke-opacity="0.18" stroke-width="2"/>
+<circle cx="280" cy="420" r="236" fill="none" stroke="#bfeef0" stroke-opacity="0.12" stroke-width="2"/>
+<path d="M280 30 C 280 30 70 300 70 420 A 210 210 0 0 0 490 420 C 490 300 280 30 280 30 Z" fill="url(#dg)" stroke="#eef6fc" stroke-opacity="0.55" stroke-width="3"/>
+<g clip-path="url(#dc)">
+<path d="M40 400 C 120 360 200 440 280 400 C 360 360 440 440 520 400 L520 660 L40 660 Z" fill="url(#wg)"/>
+<path d="M40 455 C 130 425 210 485 300 455 C 390 425 450 480 520 455 L520 660 L40 660 Z" fill="#0a3a68" fill-opacity="0.35"/>
+</g>
+<path d="M170 300 C 150 340 140 380 142 410" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="10" stroke-linecap="round"/>
+<circle cx="440" cy="130" r="14" fill="#bfeef0" fill-opacity="0.55"/>
+<circle cx="490" cy="200" r="8" fill="#bfeef0" fill-opacity="0.45"/>
+<circle cx="90" cy="170" r="10" fill="#bfeef0" fill-opacity="0.4"/>
+</svg>
+</div>
+<div class="cover-col">
+<div class="logo f" style="--i:0;">
+<div class="logo-mark"><svg width="44" height="44" viewBox="0 0 44 44" data-alt="decorative"><path d="M22 4 C 22 4 8 20 8 28 A 14 14 0 0 0 36 28 C 36 20 22 4 22 4 Z" fill="#1b7fcc"/><path d="M12 29 C 16 26 20 32 24 29 C 28 26 31 31 34 29 L34 36 L12 36 Z" fill="#2bb5a5"/></svg></div>
+<div>
+<p class="word"><b>AQUA</b>SENTINEL</p>
+<p class="word-sub">AI · WATER OPS</p>
+</div>
+</div>
+<div>
+<p class="eyebrow a" style="--i:1;">Déploiement d’applications intelligentes · MLOps</p>
+<h1 class="hero a" style="--i:2;">AquaSentinel AI</h1>
+<p class="hero-sub a" style="--i:3;">Surveillance intelligente d’un réseau d’eau :<br>IoT, streaming, AutoML et MLOps de bout en bout</p>
+</div>
+<div class="who">
+<div class="a" style="--i:5;"><p class="k">Réalisé par</p><p class="v">Alae Azzaoui · Saad Berrhout</p></div>
+<div class="a" style="--i:6;"><p class="k">Classe</p><p class="v">5IASDR1</p></div>
+<div class="a" style="--i:7;"><p class="k">Date</p><p class="v">Décembre 2026</p></div>
+</div>
+</div>
+<aside>Bonjour. Nous sommes Alae Azzaoui et Saad Berrhout, de la classe 5IASDR1. Nous présentons AquaSentinel AI, notre projet du module Déploiement d’applications intelligentes (MLOps) : une plateforme qui surveille un réseau d’eau, de la mesure du capteur jusqu’au modèle déployé, surveillé et réentraîné.</aside>
+</section>
+<section id="enjeu" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Contexte</p>
+<h2 class="title a" style="--i:1;">Contexte et objectifs du projet</h2>
+<div class="bar"></div>
+<div class="row3">
+<div class="card a" style="--i:3;">
+<div class="chip"><x-icon name="Activity"></x-icon></div>
+<h3>Qualité</h3>
+<p class="txt">9 paramètres physico-chimiques par mesure ; la potabilité est estimée en direct par un modèle AutoML.</p>
+</div>
+<div class="card a" style="--i:4;">
+<div class="chip"><x-icon name="Warning"></x-icon></div>
+<h3>Fuites</h3>
+<p class="txt">Pression, débit et humidité des conduites : une fuite déclenche une alerte en quelques secondes.</p>
+</div>
+<div class="card a" style="--i:5;">
+<div class="chip"><x-icon name="Chart"></x-icon></div>
+<h3>Niveaux</h3>
+<p class="txt">Réservoirs et châteaux d’eau : risque de débordement ou d’assèchement signalé à temps.</p>
+</div>
+</div>
+<div class="goal a" style="--i:7;">
+<x-icon name="Lightbulb"></x-icon>
+<p>Objectif : une chaîne complète, du capteur jusqu’au modèle déployé, surveillé et réentraîné.</p>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">2 / 21</p></div>
+<aside>Le problème : un gestionnaire de réseau d’eau doit suivre trois choses à la fois. La qualité de l’eau, les fuites sur les conduites et le niveau des réservoirs. Notre objectif n’était pas seulement un modèle, mais toute la chaîne : collecter les mesures, les transporter, prédire, alerter, puis déployer et surveiller le modèle dans le temps.</aside>
+</section>
+<section id="demarche" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Démarche</p>
+<h2 class="title a" style="--i:1;">Démarche du projet : 15 étapes</h2>
+<div class="bar"></div>
+<div class="phases">
+<div class="phase s" style="--i:2;">
+<p class="ph">Phase 1</p><h3>Données et modèle</h3>
+<div class="stp"><div class="k"><p>0</p></div><div><p class="t">Structure du projet</p><p class="o">Git, GitHub</p></div></div>
+<div class="stp"><div class="k"><p>1</p></div><div><p class="t">Données versionnées</p><p class="o">DVC</p></div></div>
+<div class="stp"><div class="k"><p>2</p></div><div><p class="t">Exploration</p><p class="o">Orange</p></div></div>
+<div class="stp"><div class="k"><p>3</p></div><div><p class="t">Pipeline + baseline</p><p class="o">DVC, scikit-learn</p></div></div>
+<div class="stp"><div class="k"><p>4</p></div><div><p class="t">AutoML</p><p class="o">FLAML, H2O, MLflow</p></div></div>
+<div class="stp"><div class="k"><p>5</p></div><div><p class="t">Registre et promotion</p><p class="o">MLflow</p></div></div>
+</div>
+<div class="phase s" style="--i:3;">
+<p class="ph">Phase 2</p><h3>IoT et streaming</h3>
+<div class="stp"><div class="k"><p>6</p></div><div><p class="t">Réseau IoT simulé</p><p class="o">Python</p></div></div>
+<div class="stp"><div class="k"><p>7</p></div><div><p class="t">Passerelle ESP32</p><p class="o">Wokwi, C++</p></div></div>
+<div class="stp"><div class="k"><p>8</p></div><div><p class="t">MQTT → Kafka</p><p class="o">Mosquitto, Kafka</p></div></div>
+<div class="stp"><div class="k"><p>9</p></div><div><p class="t">Traitement + stockage</p><p class="o">Consumer, PostgreSQL</p></div></div>
+</div>
+<div class="phase s" style="--i:4;">
+<p class="ph">Phase 3</p><h3>Applications</h3>
+<div class="stp"><div class="k"><p>10</p></div><div><p class="t">API REST</p><p class="o">FastAPI</p></div></div>
+<div class="stp"><div class="k"><p>11</p></div><div><p class="t">Dashboard web</p><p class="o">React</p></div></div>
+<div class="stp"><div class="k"><p>12</p></div><div><p class="t">Application mobile</p><p class="o">React Native, Expo</p></div></div>
+</div>
+<div class="phase s" style="--i:5;">
+<p class="ph">Phase 4</p><h3>Industrialisation</h3>
+<div class="stp"><div class="k"><p>13</p></div><div><p class="t">Déploiement, CI, dérive</p><p class="o">Docker, Kubernetes, Actions</p></div></div>
+<div class="stp"><div class="k"><p>14</p></div><div><p class="t">Rapport et démo</p><p class="o">documentation</p></div></div>
+<div class="stp"><div class="k plus"><p>15</p></div><div><p class="t">Seuil de décision</p><p class="o">amélioration du modèle</p></div></div>
+</div>
+</div>
+<div class="gitband a" style="--i:7;"><x-icon name="Link"></x-icon><p>Pour chaque étape : une branche Git, une pull request, puis fusion dans main après vérification par la CI.</p></div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">3 / 21</p></div>
+<aside>Nous avons avancé en quinze étapes, regroupées en quatre phases. D’abord les données et le modèle : structure du projet, données versionnées avec DVC, exploration dans Orange, pipeline avec une baseline, AutoML, puis le registre MLflow. Ensuite le réseau IoT : le simulateur Python, la passerelle ESP32 sur Wokwi, le passage MQTT vers Kafka, puis le traitement et le stockage. Troisième phase, les applications : l’API, le dashboard web et l’application mobile. Enfin l’industrialisation : Docker, Kubernetes, l’intégration continue et la dérive, le rapport, et une dernière amélioration, le seuil de décision. Chaque étape a sa propre branche et sa pull request. La présentation suit cet ordre.</aside>
+</section>
+<section id="carte" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Vue d’ensemble</p>
+<h2 class="title a" style="--i:1;">Architecture et interactions des outils</h2>
+<div class="bar"></div>
+<div class="map">
+<!-- colonnes : left 0, 360, 720, 1080, 1440 (largeur 224) ; lignes : top 0, 240, 480 (hauteur 120) ; host 1664 x 600 -->
+<div class="an rt p" style="--i:2;left:0px;top:0px;width:224px;height:120px;"><h3>Capteurs</h3><p>Python + ESP32</p></div>
+<div class="an rt p" style="--i:3;left:360px;top:0px;width:224px;height:120px;"><h3>MQTT</h3><p>Mosquitto</p></div>
+<div class="an rt p" style="--i:4;left:720px;top:0px;width:224px;height:120px;"><h3>Kafka</h3><p>file de messages</p></div>
+<div class="an rt p" style="--i:5;left:1080px;top:0px;width:224px;height:120px;"><h3>Consumer</h3><p>vérifie, prédit, alerte</p></div>
+<div class="an rt p" style="--i:6;left:1440px;top:0px;width:224px;height:120px;"><h3>PostgreSQL</h3><p>base de données</p></div>
+<div class="an sup p" style="--i:7;left:0px;top:240px;width:224px;height:120px;"><h3>Docker · K8s</h3><p>emballent et lancent tout</p></div>
+<div class="an sup p" style="--i:8;left:360px;top:240px;width:224px;height:120px;"><h3>Git · GitHub</h3><p>versionnent et testent</p></div>
+<div class="an srv p" style="--i:9;left:720px;top:240px;width:584px;height:120px;"><h3>Web React · Mobile Expo</h3><p>les écrans de l’utilisateur</p></div>
+<div class="an srv p" style="--i:10;left:1440px;top:240px;width:224px;height:120px;"><h3>FastAPI</h3><p>API REST (Python)</p></div>
+<div class="an ml p" style="--i:11;left:0px;top:480px;width:224px;height:120px;"><h3>Orange</h3><p>analyse sans code</p></div>
+<div class="an ml p" style="--i:12;left:360px;top:480px;width:224px;height:120px;"><h3>DVC</h3><p>données versionnées</p></div>
+<div class="an ml p" style="--i:13;left:720px;top:480px;width:224px;height:120px;"><h3>FLAML · H2O</h3><p>AutoML</p></div>
+<div class="an ml p" style="--i:14;left:1080px;top:480px;width:224px;height:120px;"><h3>MLflow</h3><p>suivi + registre</p></div>
+<div class="an ml p" style="--i:15;left:1440px;top:480px;width:224px;height:120px;"><h3>Modèle IA</h3><p>Extra Trees</p></div>
+<x-connector class="f" x1="224" y1="60" x2="360" y2="60" style="--i:16;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="584" y1="60" x2="720" y2="60" style="--i:17;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="944" y1="60" x2="1080" y2="60" style="--i:18;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1304" y1="60" x2="1440" y2="60" style="--i:19;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1552" y1="240" x2="1552" y2="120" style="--i:20;color:#0c4a80;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1304" y1="300" x2="1440" y2="300" style="--i:21;color:#0c4a80;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1552" y1="360" x2="1552" y2="480" style="--i:22;color:#0c4a80;border-width:3px;"></x-connector>
+<x-connector class="f" x1="224" y1="540" x2="360" y2="540" style="--i:23;color:#6a4ce2;border-width:3px;"></x-connector>
+<x-connector class="f" x1="584" y1="540" x2="720" y2="540" style="--i:24;color:#6a4ce2;border-width:3px;"></x-connector>
+<x-connector class="f" x1="944" y1="540" x2="1080" y2="540" style="--i:25;color:#6a4ce2;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1304" y1="540" x2="1440" y2="540" style="--i:26;color:#6a4ce2;border-width:3px;"></x-connector>
+<p class="vb f" style="--i:16;left:232px;top:24px;width:120px;">publient</p>
+<p class="vb f" style="--i:17;left:592px;top:24px;width:120px;">transmet</p>
+<p class="vb f" style="--i:18;left:952px;top:24px;width:120px;">distribue</p>
+<p class="vb f" style="--i:19;left:1312px;top:24px;width:120px;">écrit</p>
+<p class="vb l f" style="--i:20;left:1566px;top:166px;width:90px;">lit</p>
+<p class="vb f" style="--i:21;left:1312px;top:264px;width:120px;">appellent</p>
+<p class="vb l f" style="--i:22;left:1566px;top:406px;width:96px;">charge</p>
+<p class="vb f" style="--i:23;left:232px;top:504px;width:120px;">explore</p>
+<p class="vb f" style="--i:24;left:592px;top:504px;width:120px;">fournit</p>
+<p class="vb f" style="--i:25;left:952px;top:504px;width:120px;">enregistre</p>
+<p class="vb f" style="--i:26;left:1312px;top:504px;width:120px;">exporte</p>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">4 / 21</p></div>
+<aside>Ce schéma montre comment les outils communiquent ; chaque flèche porte l’action d’un outil sur le suivant. En haut, le temps réel, en bleu : les capteurs publient leurs mesures sur MQTT ; MQTT transmet à Kafka ; Kafka distribue les messages au consumer ; le consumer vérifie la mesure, demande une prédiction au modèle, crée les alertes, et écrit tout dans PostgreSQL. Au milieu, ce que voit l’utilisateur : le site React et l’application Expo appellent l’API FastAPI ; FastAPI lit la base et charge le modèle. En bas, en violet, la fabrication du modèle : Orange explore les données ; DVC fournit des données versionnées ; FLAML et H2O entraînent les modèles et enregistrent chaque essai dans MLflow ; MLflow exporte le meilleur modèle. Les deux cases en pointillés aident partout : Docker et Kubernetes emballent et lancent tous les services, Git et GitHub versionnent le code et le testent automatiquement.</aside>
+</section>
+<section id="donnees" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 1 · DVC</p>
+<h2 class="title a" style="--i:1;">Jeu de données : Water Potability (Kaggle)</h2>
+<div class="bar"></div>
+<div class="split" style="grid-template-columns:780px 1fr;">
+<div class="facts">
+<div class="kv a" style="--i:2;">
+<div><p class="n">3 276</p><p class="l">échantillons (Kaggle)</p></div>
+<div><p class="n">9</p><p class="l">paramètres</p></div>
+<div><p class="n">1</p><p class="l">cible : Potability</p></div>
+</div>
+<div class="a" style="--i:3;">
+<div class="split-bar">
+<div class="seg" style="width:61%;background:#0c4a80;"><p style="color:#eef6fc;">61 % non potable</p></div>
+<div class="seg" style="width:39%;background:#bfeef0;animation-delay:0.75s;"><p style="color:#0a3a68;">39 % potable</p></div>
+</div>
+</div>
+<p class="fact a" style="--i:4;"><b>Valeurs manquantes :</b> pH 15 %, Sulfates 24 %, Trihalométhanes 5 %.</p>
+<p class="fact a" style="--i:5;"><b>Orange :</b> variables quasi indépendantes (|r| ≤ 0,15) et classes qui se superposent.</p>
+<p class="fact a" style="--i:6;"><b>Référence à battre :</b> Gradient Boosting, AUC 0,647 en validation croisée.</p>
+</div>
+<div class="p" style="--i:4;">
+<img class="shot" src="/_blob/2fec2bf82d2252448e5c2177c3a931ee" alt="Widget Test and Score d’Orange comparant sept modèles en validation croisée" style="width:820px;height:505px;object-fit:contain;">
+<p class="cap">Orange · Test &amp; Score, validation croisée à 5 plis.</p>
+</div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">5 / 21</p></div>
+<aside>Le dataset Water Potability de Kaggle : 3 276 échantillons, 9 paramètres, une cible binaire, déséquilibrée à 61 / 39. Orange nous a montré tout de suite la difficulté : les variables sont presque indépendantes et les deux classes se superposent. Le meilleur modèle Orange, un Gradient Boosting à 0,647 d’AUC, devient la référence à battre avec l’AutoML. Les données sont versionnées avec DVC, jamais avec Git.</aside>
+</section>
+<section id="orange" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 2 · Orange</p>
+<h2 class="title a" style="--i:1;">Exploration et prototypage avec Orange</h2>
+<div class="bar"></div>
+<div class="owf">
+<!-- colonnes : left 0, 468, 936, 1404 (largeur 260) ; lignes : R0 0 h110 (exploration, pleine largeur) ; R1 165 h110 (milieu 220) ; R2 330 h120 (milieu 390) ; host 1664 x 450
+     File 0,165 ; Impute 468,165 ; Test&Score 936,165 ; ROC 1404,165 ; Rank 468,330 ; Modèles 936,330 ; Confusion 1404,330 ; jonction x 1300 -->
+<div class="an or2 p" style="--i:2;left:0px;top:0px;width:1664px;height:110px;"><div class="row-h"><h3>Explorer</h3><div class="wchips" style="margin-top:0px;"><div class="wchip"><p>Data Table</p></div><div class="wchip"><p>Column Statistics</p></div><div class="wchip"><p>Distributions</p></div><div class="wchip"><p>Correlations</p></div><div class="wchip"><p>Scatter Plot</p></div></div></div><p>regarder les données sous tous les angles</p></div>
+<div class="an or p" style="--i:3;left:0px;top:165px;width:260px;height:110px;"><h3>File</h3><p>charge le CSV Kaggle</p></div>
+<div class="an or p" style="--i:4;left:468px;top:165px;width:260px;height:110px;"><h3>Impute</h3><p>comble les trous</p></div>
+<div class="an srv p" style="--i:5;left:936px;top:165px;width:260px;height:110px;"><h3>Test &amp; Score</h3><p>validation croisée</p></div>
+<div class="an or p" style="--i:6;left:1404px;top:165px;width:260px;height:110px;"><h3>ROC Analysis</h3><p>courbes ROC</p></div>
+<div class="an or p" style="--i:7;left:468px;top:330px;width:260px;height:120px;"><h3>Rank</h3><p>importance des variables</p></div>
+<div class="an or p" style="--i:8;left:936px;top:330px;width:260px;height:120px;"><h3>7 modèles</h3><p>LR · kNN · Arbre · RF · GB · SVM · Bayes</p></div>
+<div class="an or p" style="--i:9;left:1404px;top:330px;width:260px;height:120px;"><h3>Confusion Matrix</h3><p>erreurs par classe</p></div>
+<x-connector class="f" x1="130" y1="165" x2="130" y2="110" style="--i:10;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="260" y1="220" x2="468" y2="220" style="--i:11;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="728" y1="220" x2="936" y2="220" style="--i:12;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="598" y1="275" x2="598" y2="330" style="--i:12;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1066" y1="330" x2="1066" y2="275" style="--i:13;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1196" y1="220" x2="1300" y2="220" head="none" style="--i:14;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1300" y1="220" x2="1404" y2="220" style="--i:14;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1300" y1="220" x2="1300" y2="390" head="none" style="--i:14;color:#e07b24;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1300" y1="390" x2="1404" y2="390" style="--i:14;color:#e07b24;border-width:3px;"></x-connector>
+<p class="vb l f" style="--i:10;left:142px;top:124px;width:140px;">visualise</p>
+<p class="vb f" style="--i:11;left:268px;top:184px;width:192px;">envoie</p>
+<p class="vb f" style="--i:12;left:736px;top:184px;width:192px;">nettoyées</p>
+<p class="vb l f" style="--i:12;left:610px;top:288px;width:150px;">classe</p>
+<p class="vb l f" style="--i:13;left:1078px;top:288px;width:150px;">testés</p>
+<p class="vb f" style="--i:14;left:1204px;top:184px;width:192px;">résultats</p>
+</div>
+<div class="minis">
+<div class="mini a" style="--i:16;"><h3>Variables indépendantes</h3><p>Corrélations très faibles : |r| ≤ 0,15.</p></div>
+<div class="mini a" style="--i:17;"><h3>Aucune variable décisive</h3><p>Rank : gain ratio ≤ 0,002 pour chacune.</p></div>
+<div class="mini a" style="--i:18;"><h3>Référence à battre</h3><p>Gradient Boosting : AUC 0,647.</p></div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">6 / 21</p></div>
+<aside>Avant d’écrire du code, nous avons exploré les données dans Orange, sans programmer. Le widget File charge le fichier Kaggle. En haut, cinq widgets servent à regarder les données : le tableau, les statistiques par colonne, les distributions, les corrélations et un nuage de points. Ensuite, Impute comble les valeurs manquantes. Les données nettoyées vont dans Rank, qui classe les variables par importance, et dans Test and Score, qui teste sept modèles en validation croisée à cinq plis. Les résultats s’affichent dans la courbe ROC et la matrice de confusion. Trois conclusions : les variables sont presque indépendantes ; aucune ne permet de décider seule ; et le meilleur modèle, un Gradient Boosting, atteint une AUC de 0,647. C’est la référence que nos modèles Python devaient battre.</aside>
+</section>
+<section id="modele" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étapes 3 – 5 · Modèle</p>
+<h2 class="title a" style="--i:1;">Modèle de classification de la potabilité</h2>
+<div class="bar"></div>
+<div class="mflow">
+<div class="mstep s" style="--i:2;"><p class="no">1 · DONNÉES</p><h3>9 mesures</h3><p class="d">pH, dureté, chloramines, sulfates, turbidité… d’un échantillon d’eau.</p><p class="tl">DVC · Orange</p></div>
+<div class="marr f" style="--i:3;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep s" style="--i:3;"><p class="no">2 · NETTOYAGE</p><h3>Trous comblés</h3><p class="d">Une valeur manque ? On met la valeur du milieu (médiane).</p><p class="tl">scikit-learn</p></div>
+<div class="marr f" style="--i:4;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep hl s" style="--i:4;"><p class="no">3 · AUTOML</p><h3>Extra Trees</h3><p class="d">FLAML essaie plusieurs algorithmes et garde le meilleur. H2O sert de comparaison.</p><p class="tl">FLAML · H2O</p></div>
+<div class="marr f" style="--i:5;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep s" style="--i:5;"><p class="no">4 · CHOIX</p><h3>Le meilleur gagne</h3><p class="d">Chaque essai est noté. Le meilleur passe en production.</p><p class="tl">MLflow</p></div>
+<div class="marr f" style="--i:6;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep s" style="--i:6;"><p class="no">5 · RÉPONSE</p><h3>Une probabilité</h3><p class="d">L’API renvoie un pourcentage de chance que l’eau soit potable.</p><p class="tl">FastAPI</p></div>
+</div>
+<div class="classes">
+<div class="cls yes p" style="--i:8;"><div class="bn"><p>1</p></div><div><h3>Potable</h3><p class="s">39 % des exemples d’entraînement</p></div></div>
+<div class="rule2 a" style="--i:9;"><p class="big2">Seuil : 35 %</p><p>au-dessus → classe 1<br>en dessous → classe 0</p></div>
+<div class="cls no p" style="--i:10;"><div class="bn"><p>0</p></div><div><h3>Non potable</h3><p class="s">61 % des exemples d’entraînement</p></div></div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">7 / 21</p></div>
+<aside>Le modèle répond à une seule question : cette eau est-elle potable ? Il y a donc deux classes : 1 pour potable, 0 pour non potable. On part de 9 mesures chimiques, versionnées avec DVC et explorées dans Orange. Quand une mesure manque, on la remplace par la valeur du milieu, la médiane. Ensuite FLAML essaie automatiquement plusieurs algorithmes et garde le meilleur : ici Extra Trees, une forêt d’arbres de décision. H2O fait la même chose de son côté, pour comparer. MLflow note chaque essai et met le meilleur en production. Enfin l’API donne une probabilité : si elle dépasse 35 %, on répond potable. On a choisi 35 % et pas 50 %, sinon le modèle ne disait presque jamais potable.</aside>
+</section>
+<section id="automl" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étapes 3 – 4 · AutoML</p>
+<h2 class="title a" style="--i:1;">Comparaison des approches AutoML</h2>
+<div class="bar"></div>
+<div class="crow f" style="--i:2;">
+<div><p class="nm">Orange</p><p class="sb">Gradient Boosting, validation croisée</p></div>
+<div class="track"><div class="fill" style="--i:0;width:735px;"></div></div>
+<p class="val">0,647</p>
+</div>
+<div class="crow f" style="--i:3;">
+<div><p class="nm">Baseline</p><p class="sb">Random Forest scikit-learn</p></div>
+<div class="track"><div class="fill" style="--i:1;width:875px;"></div></div>
+<p class="val">0,675</p>
+</div>
+<div class="crow f" style="--i:4;">
+<div><p class="nm">H2O AutoML</p><p class="sb">jusqu’à 20 modèles, ensembles empilés</p></div>
+<div class="track"><div class="fill" style="--i:2;width:885px;"></div></div>
+<p class="val">0,677</p>
+</div>
+<div class="crow f" style="--i:5;">
+<div><p class="nm">FLAML AutoML</p><p class="sb">en production (v2)</p></div>
+<div class="track"><div class="fill prod" style="--i:3;width:965px;"></div></div>
+<p class="val">0,693</p>
+</div>
+<div class="axis f" style="--i:6;">
+<p style="left:0px;">0,50</p><p style="left:250px;">0,55</p><p style="left:500px;">0,60</p><p style="left:750px;">0,65</p><p style="left:1000px;">0,70</p>
+</div>
+<div class="minis">
+<div class="mini a" style="--i:8;"><p><b>ROC AUC sur le jeu de test</b> (656 échantillons) ; 0,50 = tirage au hasard.</p></div>
+<div class="mini a" style="--i:9;"><p><b>+0,046 d’AUC</b> par rapport à la référence Orange, +0,018 sur la baseline.</p></div>
+<div class="mini a" style="--i:10;"><p><b>Chaque approche = un run MLflow</b> : paramètres, métriques, modèle, version DVC.</p></div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">8 / 21</p></div>
+<aside>Nous avons entraîné trois approches sur les mêmes données : une baseline Random Forest, FLAML et H2O AutoML, chacune tracée comme un run MLflow avec la version DVC des données. L’axe part de 0,5, le niveau du hasard. FLAML obtient la meilleure AUC, 0,693, soit environ 0,05 de mieux que la référence Orange. Les écarts restent modestes : le dataset est difficile, et nous le disons franchement. H2O sert de comparaison, car son service demande une JVM ; FLAML et la baseline sont déployables en Python pur.</aside>
+</section>
+<section id="cycle" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 5 · Registre MLflow</p>
+<h2 class="title a" style="--i:1;">Cycle de vie du modèle et promotion</h2>
+<div class="bar"></div>
+<div class="steps6">
+<div class="node s" style="--i:2;"><h3>prepare</h3><p>nettoyage, split</p></div>
+<div class="arr f" style="--i:3;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="node s" style="--i:3;"><h3>train</h3><p>3 approches</p></div>
+<div class="arr f" style="--i:4;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="node s" style="--i:4;"><h3>evaluate</h3><p>ROC, PR, F1</p></div>
+<div class="arr f" style="--i:5;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="node hl s" style="--i:5;"><h3>register</h3><p>règle de promotion</p></div>
+<div class="arr f" style="--i:6;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="node s" style="--i:6;"><h3>export</h3><p>paquet + seuil</p></div>
+<div class="arr f" style="--i:7;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="node s" style="--i:7;"><h3>serve</h3><p>API @production</p></div>
+</div>
+<div class="row2">
+<div class="card a" style="--i:8;">
+<h3>Règle de promotion</h3>
+<p class="txt">Un candidat devient <b>@production</b> seulement si sa ROC AUC est ≥ 0,65 <b>et</b> ≥ celle de la production. Sinon il reste <b>@candidate</b>, avec la raison du refus.</p>
+<p class="small">dvc repro rejoue le pipeline ; « rien à refaire » prouve la reproductibilité.</p>
+</div>
+<div class="card a" style="--i:9;">
+<h3>Historique du registre</h3>
+<div class="vrow"><p><span class="mono">v1</span> · Baseline · 0,675</p><div class="badge ok"><x-icon name="Check"></x-icon><p>Promue</p></div></div>
+<div class="vrow"><p><span class="mono">v2</span> · FLAML · 0,693</p><div class="badge ok"><x-icon name="Check"></x-icon><p>Promue</p></div></div>
+<div class="vrow"><p><span class="mono">v3</span> · FLAML · 0,683</p><div class="badge no"><x-icon name="Warning"></x-icon><p>Rejetée</p></div></div>
+<p class="small">FLAML n’est pas déterministe : la règle a bloqué la régression.</p>
+</div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">9 / 21</p></div>
+<aside>Le pipeline DVC enchaîne prepare, train, evaluate, register et export. La décision de mettre en production n’est jamais manuelle : une règle compare le candidat à la production. L’historique réel le montre : la baseline v1, puis FLAML v2 promue, puis une v3 FLAML moins bonne, rejetée automatiquement, car la recherche FLAML limitée dans le temps n’est pas déterministe. L’étape export produit un paquet autonome que les conteneurs chargent, car le registre local contient des chemins Windows.</aside>
+</section>
+<section id="iot" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étapes 6 – 7 · Réseau IoT</p>
+<h2 class="title a" style="--i:1;">Topologie du réseau IoT : 4 zones, 12 stations</h2>
+<div class="bar"></div>
+<div class="map">
+<!-- colonnes : left 0, 432, 864, 1296 (largeur 368) ; lignes : courtiers top 0 h 100 ; passerelles top 200 h 110 ; stations top 400 h 200 ; host 1664 x 600
+     Mosquitto 432,0,600,100 (bas-milieu 732,100)  HiveMQ 1296,0,368,100 (gauche 1296,50 ; bas 1480,100) -->
+<div class="an br p" style="--i:2;left:432px;top:0px;width:600px;height:100px;"><h3>Mosquitto</h3><p>courtier MQTT local · mot de passe + droits</p></div>
+<div class="an br p" style="--i:3;left:1296px;top:0px;width:368px;height:100px;"><h3>HiveMQ</h3><p>courtier MQTT public</p></div>
+<div class="an gw p" style="--i:4;left:0px;top:200px;width:368px;height:110px;"><h3>GW-N · Nord</h3><p>passerelle Python</p></div>
+<div class="an gw p" style="--i:5;left:432px;top:200px;width:368px;height:110px;"><h3>GW-C · Centre</h3><p>passerelle Python</p></div>
+<div class="an gw p" style="--i:6;left:864px;top:200px;width:368px;height:110px;"><h3>GW-S · Sud</h3><p>passerelle Python</p></div>
+<div class="an gw p" style="--i:7;left:1296px;top:200px;width:368px;height:110px;"><h3>GW-E · Est</h3><p>ESP32 sur Wokwi</p></div>
+<div class="an p" style="--i:8;left:0px;top:400px;width:368px;height:200px;"><h3>3 stations</h3><p class="ls">ST-001 · qualité<br>ST-002 · fuite<br>ST-003 · niveau</p></div>
+<div class="an p" style="--i:9;left:432px;top:400px;width:368px;height:200px;"><h3>3 stations</h3><p class="ls">ST-004 · qualité<br>ST-005 · fuite<br>ST-006 · niveau</p></div>
+<div class="an p" style="--i:10;left:864px;top:400px;width:368px;height:200px;"><h3>3 stations</h3><p class="ls">ST-007 · qualité<br>ST-008 · fuite<br>ST-009 · niveau</p></div>
+<div class="an esp p" style="--i:11;left:1296px;top:400px;width:368px;height:200px;"><h3>3 capteurs réels</h3><p class="ls">ST-010 · potentiomètres<br>ST-011 · ultrason<br>ST-012 · bouton fuite</p></div>
+<x-connector class="f" x1="184" y1="400" x2="184" y2="310" style="--i:12;color:#2bb5a5;border-width:3px;"></x-connector>
+<x-connector class="f" x1="616" y1="400" x2="616" y2="310" style="--i:12;color:#2bb5a5;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1048" y1="400" x2="1048" y2="310" style="--i:12;color:#2bb5a5;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1480" y1="400" x2="1480" y2="310" style="--i:12;color:#2bb5a5;border-width:3px;"></x-connector>
+<x-connector class="f" x1="184" y1="200" x2="184" y2="150" head="none" style="--i:13;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="616" y1="200" x2="616" y2="150" head="none" style="--i:13;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1048" y1="200" x2="1048" y2="150" head="none" style="--i:13;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="184" y1="150" x2="1048" y2="150" head="none" style="--i:13;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="732" y1="150" x2="732" y2="100" style="--i:13;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1480" y1="200" x2="1480" y2="100" style="--i:14;color:#1b7fcc;border-width:3px;"></x-connector>
+<x-connector class="f" x1="1296" y1="50" x2="1032" y2="50" style="--i:15;color:#0a3a68;border-width:3px;border-style:dashed;"></x-connector>
+<p class="vb l f" style="--i:12;left:196px;top:341px;width:150px;">mesure / 5 s</p>
+<p class="vb l f" style="--i:12;left:628px;top:341px;width:150px;">mesure / 5 s</p>
+<p class="vb l f" style="--i:12;left:1060px;top:341px;width:150px;">mesure / 5 s</p>
+<p class="vb l f" style="--i:12;left:1492px;top:341px;width:150px;">mesure / 5 s</p>
+<p class="vb l f" style="--i:13;left:196px;top:110px;width:220px;">publient en MQTT</p>
+<p class="vb l f" style="--i:14;left:1492px;top:136px;width:120px;">publie</p>
+<p class="vb f" style="--i:15;left:1040px;top:14px;width:248px;">bridge MQTT</p>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">10 / 21</p></div>
+<aside>Le réseau est organisé en zones. Chaque zone a une passerelle, et chaque passerelle gère trois stations : une station de qualité de l’eau, une station de fuite sur une conduite, et une station de niveau sur un réservoir. Les zones nord, centre et sud sont simulées en Python. La zone est est une vraie carte ESP32, simulée sur Wokwi, avec des potentiomètres, un capteur à ultrason et un bouton pour déclencher une fuite. Chaque station envoie une mesure toutes les cinq secondes à sa passerelle. Les passerelles publient en MQTT sur Mosquitto, notre courtier local, protégé par mot de passe. L’ESP32 ne peut pas joindre notre PC depuis Wokwi : il publie donc sur HiveMQ, un courtier public, et un bridge MQTT recopie ses messages vers Mosquitto.</aside>
+</section>
+<section id="mesure" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 6 · Réseau IoT</p>
+<h2 class="title a" style="--i:1;">Parcours d’une mesure dans le réseau IoT</h2>
+<div class="bar"></div>
+<div class="mflow">
+<div class="mstep sm s" style="--i:2;"><p class="no">1 · STATION</p><h3>Mesure</h3><p class="d">Toutes les 5 s : 9 paramètres (qualité), pression et débit (fuite) ou niveau (réservoir).</p></div>
+<div class="marr f" style="--i:3;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep sm s" style="--i:3;"><p class="no">2 · PASSERELLE</p><h3>Contrôle</h3><p class="d">Vérifie que chaque valeur est possible et marque les valeurs suspectes.</p></div>
+<div class="marr f" style="--i:4;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep sm s" style="--i:4;"><p class="no">3 · PASSERELLE</p><h3>Tampon</h3><p class="d">Si le courtier est coupé, elle garde les mesures et les renvoie au retour.</p></div>
+<div class="marr f" style="--i:5;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep sm hl s" style="--i:5;"><p class="no">4 · MQTT</p><h3>Publication</h3><p class="d">Message JSON envoyé avec QoS 1 : livré au moins une fois.</p></div>
+<div class="marr f" style="--i:6;"><x-shape kind="arrow-right"></x-shape></div>
+<div class="mstep sm s" style="--i:6;"><p class="no">5 · SUIVI</p><h3>Présence</h3><p class="d">Signal de vie toutes les 15 s ; 3 mesures manquées → station « hors ligne ».</p></div>
+</div>
+<div class="lower">
+<div class="topic a" style="--i:8;">
+<p class="k2">Adresse d’un message (topic)</p>
+<p class="c">aquasentinel/nord/GW-N/ST-001/measurements</p>
+<p class="e">zone / passerelle / station / type de message</p>
+</div>
+<div class="back a" style="--i:9;">
+<p class="k2">Dans l’autre sens : les commandes</p>
+<p class="e">Dashboard ou mobile → API → topic …/commands → la station change de scénario (fuite, pic, dérive…).</p>
+</div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">11 / 21</p></div>
+<aside>Suivons une mesure. Toutes les cinq secondes, la station mesure : neuf paramètres chimiques pour une station de qualité, la pression et le débit pour une conduite, le niveau pour un réservoir. La passerelle contrôle d’abord les valeurs, et marque celles qui sont impossibles ou manquantes. Si le courtier MQTT est injoignable, elle met les mesures de côté et les renvoie dès que la connexion revient : on ne perd rien. Puis elle publie le message en JSON, avec une qualité de service 1, ce qui garantit qu’il arrive au moins une fois. Elle envoie aussi un signal de vie toutes les quinze secondes ; une station muette trois fois de suite passe hors ligne. Chaque message a une adresse lisible : zone, passerelle, station, type. Et ça marche dans les deux sens : depuis le dashboard ou le mobile, on envoie une commande qui fait passer une station en scénario de fuite ou de dérive, c’est ce que nous montrerons en démo.</aside>
+</section>
+<section id="flux" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étapes 8 – 9 · Streaming</p>
+<h2 class="title a" style="--i:1;">Ingestion des données : MQTT et Kafka</h2>
+<div class="bar"></div>
+<div class="split">
+<div class="steps">
+<div class="step s" style="--i:2;"><div class="num"><p>1</p></div><div><h3>Publication MQTT</h3><p class="d">QoS 1, authentification et ACL, Last Will quand un capteur disparaît.</p></div></div>
+<div class="step s" style="--i:3;"><div class="num"><p>2</p></div><div><h3>Bridge vers Kafka</h3><p class="d">6 topics : mesures brutes et validées, alertes, statuts, heartbeats, DLQ.</p></div></div>
+<div class="step s" style="--i:4;"><div class="num"><p>3</p></div><div><h3>Consumer</h3><p class="d">Validation, nettoyage, prédiction de potabilité, score d’anomalie, alertes.</p></div></div>
+<div class="step s" style="--i:5;"><div class="num"><p>4</p></div><div><h3>PostgreSQL</h3><p class="d">Clé (partition, offset) unique : un rejeu Kafka ne crée aucun doublon.</p></div></div>
+</div>
+<div class="p" style="--i:4;">
+<img class="shot" src="/_blob/577c19fd0e005cc5c666bc2f4c3669d9" alt="Page Temps réel du dashboard : courbes de la station ST-001, dont les Chloramines qui montent pendant un scénario de dérive progressive" style="width:760px;height:464px;object-fit:cover;">
+<p class="cap">Temps réel : la dérive progressive de ST-001 sur les Chloramines.</p>
+</div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">12 / 21</p></div>
+<aside>MQTT est fait pour les capteurs : léger, avec qualité de service et Last Will. Kafka apporte ce qui manque côté plateforme : la persistance, le rejeu et le parallélisme par partitions. Les messages invalides partent dans une dead letter queue au lieu d’être perdus. Chaque mesure garde sa position Kafka, avec une contrainte d’unicité en base : rejouer le flux ne crée pas de doublon.</aside>
+</section>
+<section id="api" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 10 · API REST</p>
+<h2 class="title a" style="--i:1;">API REST avec FastAPI</h2>
+<div class="bar"></div>
+<div class="split">
+<div>
+<div class="ep f" style="--i:2;"><p class="m">/health</p><p class="t">Santé <span>· disponibilité de l’API</span></p></div>
+<div class="ep f" style="--i:3;"><p class="m">/dashboard</p><p class="t">Tableau de bord <span>· résumé stations, mesures, alertes</span></p></div>
+<div class="ep f" style="--i:4;"><p class="m">/stations</p><p class="t">Stations IoT <span>· état, mesures, commandes</span></p></div>
+<div class="ep f" style="--i:5;"><p class="m">/alerts</p><p class="t">Alertes <span>· filtres, acquittement</span></p></div>
+<div class="ep f" style="--i:6;"><p class="m">/predict</p><p class="t">Prédictions IA <span>· probabilité, seuil, classe</span></p></div>
+<div class="ep f" style="--i:7;"><p class="m">/mlops</p><p class="t">MLOps <span>· statut du modèle, dérive</span></p></div>
+<div class="tags a" style="--i:8;">
+<div class="tag"><p>Routes /api/v1</p></div><div class="tag"><p>Validation Pydantic</p></div><div class="tag"><p>Swagger /docs</p></div>
+</div>
+</div>
+<div class="p" style="--i:4;">
+<img class="shot" src="/_blob/b41c2a7ea5a205a6673d305f0374cc0a" alt="Page Prédictions : formulaire des 9 paramètres et résultat avec probabilité et seuil 35 %" style="width:760px;height:312px;object-fit:cover;">
+<p class="cap">Prédiction à la demande : la réponse donne la probabilité et le seuil appliqué.</p>
+</div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">13 / 21</p></div>
+<aside>L’API FastAPI est le point d’entrée unique : le dashboard React et l’application mobile consomment exactement les mêmes routes, versionnées sous /api/v1. Pydantic valide chaque entrée, et la documentation Swagger est générée automatiquement. La route de prédiction charge le modèle de production et renvoie la probabilité, le seuil appliqué et la classe ; la route MLOps expose le statut du modèle et la dérive des données.</aside>
+</section>
+<section id="dashboard" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étapes 11 – 12 · Interfaces</p>
+<h2 class="title a" style="--i:1;">Interfaces web et mobile</h2>
+<div class="bar"></div>
+<div class="dash">
+<div class="p" style="--i:2;">
+<img class="shot" src="/_blob/e930f59fb7c5e86ad66a4cafdede64c4" alt="Vue d’ensemble du dashboard : indicateurs, carte des stations et alertes récentes" style="width:980px;height:601px;object-fit:cover;">
+</div>
+<div class="stack">
+<div class="mini s" style="--i:3;"><h3>Web · React + Vite</h3><p>8 pages : vue d’ensemble, temps réel, stations, alertes, prédictions, MLOps, système.</p></div>
+<div class="mini s" style="--i:4;"><h3>Carte et recherche</h3><p>Carte Leaflet des stations, palette de commandes Ctrl+K, alertes en direct.</p></div>
+<div class="mini s" style="--i:5;"><h3>Mobile · Expo</h3><p>Expo Go sur le téléphone, mêmes données que le web, prédiction sur le terrain.</p></div>
+</div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">14 / 21</p></div>
+<aside>Le dashboard React compte huit pages. La vue d’ensemble réunit les indicateurs, la carte Leaflet des stations et les dernières alertes ; une palette de commandes Ctrl+K permet de naviguer vite. L’application mobile, en React Native avec Expo, remplace Flutter : elle tourne dans Expo Go, lit la même API et permet à un agent de terrain de vérifier une station ou de lancer une prédiction.</aside>
+</section>
+<section id="deploiement" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 13 · Déploiement</p>
+<h2 class="title a" style="--i:1;">Conteneurisation et orchestration</h2>
+<div class="bar"></div>
+<div class="row2">
+<div class="card s" style="--i:2;">
+<div class="chip"><x-icon name="Tool"></x-icon></div>
+<h3>Docker Compose</h3>
+<div class="li"><x-icon name="Check"></x-icon><p>Une image Python pour l’API, le bridge, le consumer et le simulateur.</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>Une image web nginx qui sert le build React.</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>Profils app et sim : on lance seulement ce dont on a besoin.</p></div>
+</div>
+<div class="card s" style="--i:3;">
+<div class="chip"><x-icon name="Cloud"></x-icon></div>
+<h3>Kubernetes · Docker Desktop</h3>
+<div class="li"><x-icon name="Check"></x-icon><p>9 pods ; PostgreSQL et Kafka en StatefulSets.</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>API ×2 avec HPA (2 à 5), NodePort 30800 ; web sur 30080.</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>initContainers d’attente, secrets créés depuis le .env.</p></div>
+</div>
+</div>
+<div class="code a" style="--i:5;"><p>kubectl -n aquasentinel scale deployment consumer --replicas=3</p><p class="c">3 consommateurs = 3 partitions Kafka</p></div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">15 / 21</p></div>
+<aside>Nous avons deux images seulement : une image Python commune à tous les services back-end, et une image nginx pour le dashboard. Docker Compose sert au développement. En Kubernetes, sur Docker Desktop, le namespace aquasentinel compte neuf pods : les états persistants, PostgreSQL et Kafka, sont des StatefulSets ; l’API tourne en deux réplicas avec un autoscaler. Les initContainers attendent que Kafka et la base soient prêts. Pour montrer le passage à l’échelle, on monte le consumer à trois réplicas : Kafka répartit ses trois partitions entre eux.</aside>
+</section>
+<section id="ci" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 13 · Intégration continue</p>
+<h2 class="title a" style="--i:1;">Intégration continue avec GitHub Actions</h2>
+<div class="bar"></div>
+<div class="jobs">
+<div class="job p" style="--i:2;"><div class="ok"><x-icon name="Check"></x-icon></div><h3>Python</h3><p>ruff, puis pytest : 43 tests, dont drift et seuil.</p><p class="st">Réussi</p></div>
+<div class="job p" style="--i:3;"><div class="ok"><x-icon name="Check"></x-icon></div><h3>Web</h3><p>ESLint, puis build Vite de production.</p><p class="st">Réussi</p></div>
+<div class="job p" style="--i:4;"><div class="ok"><x-icon name="Check"></x-icon></div><h3>Mobile</h3><p>ESLint sur l’application Expo.</p><p class="st">Réussi</p></div>
+<div class="job p" style="--i:5;"><div class="ok"><x-icon name="Check"></x-icon></div><h3>Docker</h3><p>Build des deux images et rendu des manifests Kubernetes.</p><p class="st">Réussi</p></div>
+</div>
+<div class="flow">
+<div class="mini a" style="--i:7;"><h3>Une branche par étape</h3><p>Git Flow léger : feature/…, puis pull request vers main.</p></div>
+<div class="mini a" style="--i:8;"><h3>Données versionnées</h3><p>DVC suit données et modèles ; Git ne garde que les pointeurs.</p></div>
+<div class="mini a" style="--i:9;"><h3>Secrets hors du dépôt</h3><p>.env et jetons ignorés ; un exemple documenté à la place.</p></div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">16 / 21</p></div>
+<aside>La CI GitHub Actions lance quatre jobs en parallèle à chaque push et chaque pull request : le lint et les 43 tests Python, le lint et le build du dashboard, le lint de l’application mobile, et la construction des images Docker avec le rendu des manifests Kubernetes. Chaque étape du projet a été développée sur sa propre branche puis fusionnée par pull request. Les données et modèles sont versionnés par DVC, et aucun secret n’est dans le dépôt.</aside>
+</section>
+<section id="derive" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 13 · Surveillance</p>
+<h2 class="title a" style="--i:1;">Détection de dérive et réentraînement</h2>
+<div class="bar"></div>
+<div class="split">
+<div class="rules">
+<div class="rule s" style="--i:2;"><div class="ic"><x-icon name="Activity"></x-icon></div><div><h3>Décalage de la moyenne</h3><p>Plus de 0,5 écart-type par rapport à l’entraînement.</p></div></div>
+<div class="rule s" style="--i:3;"><div class="ic"><x-icon name="Warning"></x-icon></div><div><h3>Valeurs hors plage</h3><p>Plus de 10 % hors de l’intervalle [p1, p99] du train.</p></div></div>
+<div class="rule s" style="--i:4;"><div class="ic"><x-icon name="Clock"></x-icon></div><div><h3>Fenêtre glissante</h3><p>200 mesures par station, soit environ 5 minutes.</p></div></div>
+<div class="loop a" style="--i:6;"><p>ml.retrain</p><x-shape kind="arrow-right"></x-shape><p>dvc repro</p><x-shape kind="arrow-right"></x-shape><p>promotion</p><x-shape kind="arrow-right"></x-shape><p>historique</p></div>
+</div>
+<div class="p" style="--i:4;">
+<img class="shot" src="/_blob/d3aaf8749488a0e3802f6bceef7b3cd3" alt="Panneau Dérive de la page MLOps : variables en dérive par station et historique des réentraînements" style="width:760px;height:431px;object-fit:cover;">
+<p class="cap">Page MLOps : dérive par variable et historique des réentraînements.</p>
+</div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">17 / 21</p></div>
+<aside>Un modèle se dégrade quand les données changent. Le consumer compare en continu une fenêtre de 200 mesures aux statistiques d’entraînement : moyenne décalée de plus d’un demi écart-type, ou plus de 10 % de valeurs hors de la plage normale. Avec le scénario de dérive progressive, la détection arrive en six minutes environ. On lance alors ml.retrain, qui rejoue tout le pipeline DVC ; la règle de promotion décide, et chaque tentative est gardée dans l’historique affiché sur le dashboard.</aside>
+</section>
+<section id="seuil" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Étape 15 · Amélioration</p>
+<h2 class="title a" style="--i:1;">Choix du seuil de décision</h2>
+<div class="bar"></div>
+<div class="row3">
+<div class="big p" style="--i:2;">
+<p class="k">F1 · jeu de test</p>
+<p class="was">0,318 au seuil 0,5</p>
+<p class="now">0,598</p>
+<p class="at">au seuil réglé 0,35</p>
+</div>
+<div class="big p" style="--i:3;">
+<p class="k">Rappel · eaux potables</p>
+<p class="was">0,199 au seuil 0,5</p>
+<p class="now">0,785</p>
+<p class="at">au seuil réglé 0,35</p>
+</div>
+<div class="big p" style="--i:4;">
+<p class="k">Précision · le compromis</p>
+<p class="was">0,785 au seuil 0,5</p>
+<p class="now">0,483</p>
+<p class="at">au seuil réglé 0,35</p>
+</div>
+</div>
+<div class="band">
+<div class="it a" style="--i:6;"><x-icon name="Settings"></x-icon><p>Seuil qui maximise le F1 sur des prédictions out-of-fold du jeu d’entraînement (5 plis), jamais sur le test.</p></div>
+<div class="it a" style="--i:7;"><x-icon name="Link"></x-icon><p>Le seuil voyage avec le modèle : run MLflow, tag du registre, paquet de service, réponse de l’API.</p></div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">18 / 21</p></div>
+<aside>Au seuil par défaut de 0,5, notre meilleur modèle ne déclarait potable qu’un échantillon sur dix : rappel de 0,2. Nous avons donc réglé le seuil sur des prédictions out-of-fold du jeu d’entraînement, sans jamais regarder le test. À 0,35, le F1 double et le rappel passe à 0,785. Le prix, c’est la précision, qui baisse : c’est un compromis métier que nous assumons et qui se règle selon le coût de chaque erreur. Le seuil fait partie du modèle et suit tout le cycle jusqu’à l’API.</aside>
+</section>
+<section id="demo" class="dark" lang="fr" data-transition="fade">
+<div class="waves">
+<div class="w1" style="position:absolute;left:0px;top:0px;width:1920px;height:240px;"><svg width="1920" height="240" viewBox="0 0 1920 240" data-alt="decorative"><path d="M0 90 C 240 40 480 140 720 90 C 960 40 1200 140 1440 90 C 1640 50 1800 110 1920 80 L1920 240 L0 240 Z" fill="#ffffff" fill-opacity="0.07"/></svg></div>
+<div class="w2" style="position:absolute;left:0px;top:0px;width:1920px;height:240px;"><svg width="1920" height="240" viewBox="0 0 1920 240" data-alt="decorative"><path d="M0 150 C 260 110 520 190 780 150 C 1040 110 1300 190 1560 150 C 1720 125 1840 160 1920 145 L1920 240 L0 240 Z" fill="#2bb5a5" fill-opacity="0.22"/></svg></div>
+</div>
+<div class="statement">
+<p class="eyebrow a" style="--i:0;">AquaSentinel AI</p>
+<h2 class="a" style="--i:1;">Démonstration</h2>
+<p class="sub a" style="--i:2;">Le système complet en fonctionnement, de la mesure au réentraînement.</p>
+<div class="pills">
+<div class="pill p" style="--i:3;"><p>Flux en direct</p></div>
+<div class="pill p" style="--i:4;"><p>Alerte de fuite</p></div>
+<div class="pill p" style="--i:5;"><p>ESP32 sur Wokwi</p></div>
+<div class="pill p" style="--i:6;"><p>Prédiction</p></div>
+<div class="pill p" style="--i:7;"><p>Dérive</p></div>
+<div class="pill p" style="--i:8;"><p>Kubernetes</p></div>
+</div>
+</div>
+<aside>Nous passons à la démonstration. Ordre prévu : le flux temps réel, une fuite déclenchée sur une station réseau et l’alerte qui remonte, l’ESP32 simulé sur Wokwi, une prédiction à la demande, la page MLOps avec la dérive, puis les pods Kubernetes et le passage à trois consommateurs.</aside>
+</section>
+<section id="bilan" lang="fr" data-transition="fade">
+<p class="eyebrow a" style="--i:0;">Conclusion</p>
+<h2 class="title a" style="--i:1;">Bilan et perspectives</h2>
+<div class="bar"></div>
+<div class="tools-wrap" style="grid-template-columns:1000px 1fr;">
+<div class="card s" style="--i:2;">
+<h3>Réalisé</h3>
+<div class="ty">
+<div><div class="li"><x-icon name="Check"></x-icon><p>Réseau IoT simulé + ESP32</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>MQTT → Kafka → PostgreSQL</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>DVC, MLflow, registre</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>FLAML, H2O, Orange</p></div></div>
+<div><div class="li"><x-icon name="Check"></x-icon><p>Seuil réglé, dérive suivie</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>API, web, mobile</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>Docker, Kubernetes</p></div>
+<div class="li"><x-icon name="Check"></x-icon><p>CI GitHub Actions</p></div></div>
+</div>
+</div>
+<div class="card persp s" style="--i:3;">
+<h3>Perspectives</h3>
+<div class="li"><x-icon name="Lightbulb"></x-icon><p>Données terrain réelles et étiquetées</p></div>
+<div class="li"><x-icon name="Lightbulb"></x-icon><p>Serveur MLflow partagé, stockage objet</p></div>
+<div class="li"><x-icon name="Lightbulb"></x-icon><p>Réentraînement planifié (CronJob)</p></div>
+<div class="li"><x-icon name="Lightbulb"></x-icon><p>Ingress + TLS, Prometheus / Grafana</p></div>
+</div>
+</div>
+<div class="stats" style="margin-top:36px;margin-bottom:0px;">
+<div class="stat p" style="--i:5;"><p class="n">0,693</p><p class="l">ROC AUC du modèle en production</p></div>
+<div class="stat p" style="--i:6;"><p class="n">0,598</p><p class="l">F1 au seuil réglé 0,35</p></div>
+<div class="stat p" style="--i:7;"><p class="n">9</p><p class="l">pods Kubernetes</p></div>
+<div class="stat p" style="--i:8;"><p class="n">43</p><p class="l">tests automatisés en CI</p></div>
+</div>
+<div class="foot"><p class="brand">AQUASENTINEL AI</p><p class="pg">20 / 21</p></div>
+<aside>En résumé, toute la chaîne fonctionne : de la mesure simulée jusqu’au modèle servi, surveillé et réentraînable, déployé sur Kubernetes et contrôlé par la CI. La principale limite est le dataset : il est public et peu séparable, d’où une AUC autour de 0,69. Les suites naturelles sont des données réelles étiquetées, un serveur MLflow partagé, un réentraînement planifié et une vraie observabilité.</aside>
+</section>
+<section id="merci" class="dark" lang="fr" data-transition="fade">
+<div class="waves">
+<div class="w1" style="position:absolute;left:0px;top:0px;width:1920px;height:240px;"><svg width="1920" height="240" viewBox="0 0 1920 240" data-alt="decorative"><path d="M0 90 C 240 40 480 140 720 90 C 960 40 1200 140 1440 90 C 1640 50 1800 110 1920 80 L1920 240 L0 240 Z" fill="#ffffff" fill-opacity="0.07"/></svg></div>
+<div class="w2" style="position:absolute;left:0px;top:0px;width:1920px;height:240px;"><svg width="1920" height="240" viewBox="0 0 1920 240" data-alt="decorative"><path d="M0 150 C 260 110 520 190 780 150 C 1040 110 1300 190 1560 150 C 1720 125 1840 160 1920 145 L1920 240 L0 240 Z" fill="#2bb5a5" fill-opacity="0.22"/></svg></div>
+</div>
+<div class="statement">
+<p class="eyebrow a" style="--i:0;">AquaSentinel AI</p>
+<h2 class="a" style="--i:1;">Merci</h2>
+<p class="sub a" style="--i:2;">Questions ?</p>
+<div class="end-meta">
+<div class="a" style="--i:3;"><p class="k">Réalisé par</p><p class="v">Alae Azzaoui · Saad Berrhout</p></div>
+<div class="a" style="--i:4;"><p class="k">Classe</p><p class="v">5IASDR1</p></div>
+<div class="a" style="--i:5;"><p class="k">Module</p><p class="v">Déploiement d’applications intelligentes (MLOps)</p></div>
+</div>
+<p class="repo a" style="--i:6;">github.com/alaeazzaoui/aquasentinel-ai</p>
+</div>
+<aside>Merci pour votre attention. Nous sommes prêts à répondre à vos questions.</aside>
+</section>
+</div><div id="hud"></div><script>
+const NS='http://www.w3.org/2000/svg';
+function drawConn(c){if(c.querySelector('svg'))return;const g=k=>parseFloat(c.getAttribute(k));const x1=g('x1'),y1=g('y1'),x2=g('x2'),y2=g('y2');
+ const w=parseFloat(getComputedStyle(c).borderTopWidth)||3, head=c.getAttribute('head')!=='none';
+ const s=document.createElementNS(NS,'svg');s.setAttribute('width',1);s.setAttribute('height',1);
+ const L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, ah=head?w*4:0;
+ const l=document.createElementNS(NS,'line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2-ux*ah*.8);l.setAttribute('y2',y2-uy*ah*.8);
+ l.setAttribute('stroke','currentColor');l.setAttribute('stroke-width',w);l.setAttribute('stroke-linecap','round');s.appendChild(l);
+ if(head){const p=document.createElementNS(NS,'path');const bx=x2-ux*ah, by=y2-uy*ah, px=-uy*ah*.55, py=ux*ah*.55;
+  p.setAttribute('d',`M${x2} ${y2} L${bx+px} ${by+py} L${bx-px} ${by-py}Z`);p.setAttribute('fill','currentColor');s.appendChild(p);}
+ c.appendChild(s);}
+document.querySelectorAll('x-connector').forEach(drawConn);
+const S=[...document.querySelectorAll('#deck>section')], D=document.getElementById('deck'), H=document.getElementById('hud');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);D.style.transform=`scale(${k}) translate(-50%,-50%)`;}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{if(j===i){const c=s.cloneNode(true);s.replaceWith(c);S[j]=c;c.classList.add('on');}else s.classList.remove('on');});
+ H.textContent=`${i+1} / ${S.length} · ← → pour naviguer · F plein écran`;history.replaceState(null,'','#'+(i+1));}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key))show(i+1);else if(['ArrowLeft','PageUp','Backspace'].includes(e.key))show(i-1);
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}});
+addEventListener('click',e=>show(e.clientX>innerWidth/3?i+1:i-1));
+addEventListener('resize',fit);fit();show(i);
+</script></body></html>
