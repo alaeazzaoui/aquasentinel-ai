@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   AquaSentinel — thème clair « eau pure » : bleu vif, blanc, turquoise, marine
+   Séries validées sur blanc (validate_palette.js : ALL PASS) :
+   #1b7fcc (qualité) · #14a38b (fuite) · #6a4ce2 (niveau / IA)
+   Statuts réservés : good / warning / serious / critical, toujours icône + libellé
+--------------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Open Sans Variable", system-ui, sans-serif;
+  --font-display: "Open Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* surfaces (noms conservés, valeurs claires) */
+  --color-abyss: #f4f7fa;      /* plan de page */
+  --color-deep: #ffffff;       /* panneaux, champs */
+  --color-surface: #ffffff;    /* surface des graphiques */
+  --color-raised: #eef4fa;
+  --color-mist: #f2f6fa;       /* fonds légers */
+  --color-mist-2: #e5eef7;     /* survol */
+  --color-line: #e2e9f0;
+  --color-axis: #c2ccd6;
+
+  --color-ink: #12304f;        /* marine profond */
+  --color-ink-2: #55687c;
+  --color-ink-3: #7d8ea0;
+
+  --color-aqua: #1b7fcc;       /* bleu vif : accent de marque */
+  --color-aqua-deep: #0c4a80;  /* marine */
+  --color-teal: #2bb5a5;       /* turquoise (décor, dégradés) */
+
+  --color-series-1: #1b7fcc;
+  --color-series-2: #14a38b;
+  --color-series-3: #6a4ce2;
+
+  --color-good: #0aac23;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  --animate-flow: flow 1.2s linear infinite;
+  --animate-wave: wave 6s linear infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes flow { to { stroke-dashoffset: -24; } }
+@keyframes wave { to { transform: translateX(-50%); } }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  background: var(--color-abyss);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* panneau : blanc net, ombre douce */
+.glass {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1px 2px rgb(18 48 79 / 0.04), 0 12px 32px -18px rgb(18 48 79 / 0.18);
+}
+
+.glow-text { color: var(--color-aqua); }
+
+.skeleton {
+  background: linear-gradient(90deg, #eef3f8 25%, #e2e9f0 37%, #eef3f8 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+.bob { animation: bob 4s ease-in-out infinite; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cfd9e3; border-radius: 8px; border: 2px solid #f4f7fa; }
+::-webkit-scrollbar-track { background: transparent; }
+
+:focus-visible { outline: 2px solid var(--color-aqua); outline-offset: 2px; }
+
+input[type="range"] { accent-color: var(--color-aqua); }
+
+/* Leaflet */
+.leaflet-container { background: #e8f1f8; font-family: var(--font-sans); }
+.leaflet-popup-content-wrapper { border-radius: 12px; }
+.leaflet-div-icon { background: transparent; border: 0; }
+.soft-tiles { filter: saturate(0.35) brightness(1.04) contrast(0.95); }
+
+.marker-pulse { position: relative; width: 22px; height: 22px; }
+.marker-pulse .dot {
+  position: absolute; inset: 4px; border-radius: 9999px; border: 2px solid #ffffff;
+}
+.marker-pulse .ring {
+  position: absolute; inset: 0; border-radius: 9999px; animation: var(--animate-pulse-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

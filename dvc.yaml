@@ -73,3 +73,15 @@ stages:
     metrics:
       - reports/registry.json:
           cache: false
+
+  export:
+    cmd: python -m ml.export_model
+    deps:
+      - ml/export_model.py
+      - ingestion/drift.py
+      - reports/registry.json
+      - data/processed/train.csv
+    params:
+      - drift
+    outs:
+      - models/serving

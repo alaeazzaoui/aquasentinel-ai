@@ -1,0 +1,43 @@
+[
+  {
+    "started_at": "2026-12-24T02:54:13+00:00",
+    "trigger": "manual",
+    "drift": {
+      "drift_detected": false,
+      "drift_share": 0.0,
+      "drifted_features": 0,
+      "evaluated_features": 9,
+      "drifted": [],
+      "n_current": 500,
+      "max_abs_shift": 0.413
+    },
+    "production_before": 1,
+    "production_roc_auc_before": 0.6749,
+    "duration_s": 225.1,
+    "outcome": "promoted",
+    "candidate_version": 2,
+    "candidate_approach": "flaml",
+    "candidate_roc_auc": 0.6932,
+    "production_after": 2,
+    "reason": "ROC AUC 0.6932 >= production v1 (0.6749)"
+  },
+  {
+    "started_at": "2026-12-24T02:53:58+00:00",
+    "trigger": "drift",
+    "drift": {
+      "drift_detected": true,
+      "drift_share": 0.222,
+      "drifted_features": 2,
+      "evaluated_features": 9,
+      "drifted": [
+        "Turbidity",
+        "ph"
+      ],
+      "n_current": 500,
+      "max_abs_shift": 2.967
+    },
+    "production_before": 1,
+    "production_roc_auc_before": 0.6749,
+    "outcome": "dry-run"
+  }
+]

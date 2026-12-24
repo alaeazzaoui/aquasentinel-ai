@@ -39,3 +39,12 @@ register:
   model_name: water-potability
   min_roc_auc: 0.65        # en dessous : jamais promu
   min_improvement: 0.0     # gain de ROC AUC exigé par rapport à la production
+
+# Détection de dérive (ingestion/drift.py, ml/drift.py, /api/v1/mlops/drift)
+drift:
+  window: 500                 # dernières mesures des stations qualité comparées à l'entraînement
+  bins: 10                    # classes de quantiles (PSI indicatif)
+  min_samples: 100
+  mean_shift_threshold: 0.5   # |décalage de moyenne| en écarts-types de l'entraînement
+  ood_threshold: 0.10         # part de valeurs hors de [p1, p99] de l'entraînement
+  min_drifted_features: 1     # variables en dérive qui déclenchent le réentraînement

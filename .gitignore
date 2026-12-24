@@ -47,3 +47,7 @@ Thumbs.db
 # Wokwi build
 wokwi/.pio/
 wokwi/build/
+
+# Caches locaux des outils front
+web/.vite/
+mobile/.expo/

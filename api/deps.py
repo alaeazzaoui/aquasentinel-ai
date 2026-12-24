@@ -31,3 +31,9 @@ def get_model():
 def cors_origins() -> list[str]:
     raw = os.getenv("API_CORS_ORIGINS", "http://localhost:5173")
     return [o.strip() for o in raw.split(",") if o.strip()]
+
+
+def cors_origin_regex() -> str | None:
+    """Origines locales autorisées quel que soit le port (Vite, Expo web…). Vide = désactivé."""
+    raw = os.getenv("API_CORS_ORIGIN_REGEX", r"https?://(localhost|127\.0\.0\.1)(:\d+)?")
+    return raw or None

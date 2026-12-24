@@ -1,0 +1,24 @@
+# Contexte de build minimal pour docker/python.Dockerfile
+**/__pycache__
+**/*.pyc
+.git
+.github
+.dvc/cache
+.venv
+.env
+*.env
+!.env.example
+mlruns
+mlartifacts
+mlflow.db
+h2o_logs
+data
+models/h2o
+models/model.joblib
+web
+mobile
+wokwi
+orange
+k8s
+docs
+tests
