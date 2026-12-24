@@ -42,7 +42,7 @@ register:
 
 # Détection de dérive (ingestion/drift.py, ml/drift.py, /api/v1/mlops/drift)
 drift:
-  window: 500                 # dernières mesures des stations qualité comparées à l'entraînement
+  window: 200                 # dernières mesures qualité (≈ 5 min pour 3 stations) vs entraînement
   bins: 10                    # classes de quantiles (PSI indicatif)
   min_samples: 100
   mean_shift_threshold: 0.5   # |décalage de moyenne| en écarts-types de l'entraînement

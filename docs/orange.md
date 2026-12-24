@@ -23,44 +23,33 @@ File ──► Data Table
 
 ## Observations sur les données
 
-> À compléter après l'exploration.
-
-- Valeurs manquantes : ph (15 %), Sulfate (24 %), Trihalomethanes (5 %).
-- Distributions : …
-- Corrélations entre variables : …
-- Séparation des classes (Scatter Plot) : …
-
-## Comparaison des modèles (Test & Score, validation croisée stratifiée à 5 plis)
-
-| Modèle | AUC | CA (accuracy) | F1 | Precision | Recall |
-|---|---|---|---|---|---|
-Valeurs obtenues avec le moteur Orange (même chaîne : Impute moyenne → CV stratifiée 5 plis),
-F1/Precision/Recall calculés sur la classe 1 (potable). Les chiffres affichés dans l'interface
-peuvent varier légèrement selon le tirage des plis.
-
-| Modèle | AUC | CA (accuracy) | F1 | Precision | Recall |
-|---|---|---|---|---|---|
-| Logistic Regression | 0.504 | 0.610 | 0.002 | 0.333 | 0.001 |
-| kNN | 0.515 | 0.559 | 0.345 | 0.410 | 0.298 |
-| Tree | 0.560 | 0.598 | 0.484 | 0.485 | 0.483 |
-| Random Forest | 0.618 | 0.637 | 0.406 | 0.561 | 0.318 |
-| Gradient Boosting | **0.647** | 0.647 | 0.361 | 0.612 | 0.256 |
-| SVM | 0.608 | **0.678** | 0.414 | **0.714** | 0.291 |
-| Naive Bayes | 0.538 | 0.607 | 0.131 | 0.475 | 0.076 |
-
-Lecture rapide : les modèles linéaires (Logistic Regression, Naive Bayes) ne séparent pas les
-classes (AUC ≈ 0,5, ils prédisent presque toujours « non potable »). Les modèles non linéaires
-font mieux ; meilleure AUC : Gradient Boosting (0,647), meilleure accuracy : SVM (0,678).
-Le Recall reste faible partout : beaucoup d'eaux potables sont manquées → objectif pour l'AutoML.
+- Valeurs manquantes : ph (15 %), Sulfate (24 %), Trihalomethanes (5 %) → widget Impute
+  (moyenne dans Orange, médiane dans le pipeline Python).
+- Distributions : les 9 variables sont proches de lois normales unimodales et se recouvrent
+  presque entièrement entre eaux potables et non potables (captures `03_distributions_*`).
+- Corrélations (Pearson, valeurs imputées) : toutes très faibles, |r| ≤ 0,15
+  (la plus forte : Solids–Sulfate, −0,150) ; aucune redondance à éliminer.
+- Séparation des classes (Scatter Plot ph × Sulfate) : les deux classes forment un même nuage ;
+  les eaux potables sont un peu plus dispersées aux extrêmes, mais aucune frontière simple
+  n'apparaît → un modèle linéaire n'a rien à exploiter.
 
 ## Variables les plus importantes (Rank)
 
-| Rang | Variable | Score |
-|---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+Information Gain Ratio et Gini Decrease, après imputation :
+
+| Rang | Variable | Gain ratio | Gini |
+|---|---|---|---|
+| 1 | ph | 0,002 | 0,002 |
+| 2 | Sulfate | 0,002 | 0,002 |
+| 3 | Chloramines | 0,001 | 0,001 |
+| 4 | Hardness | 0,001 | 0,001 |
+| 5 | Solids | 0,001 | 0,001 |
+
+Tous les scores sont proches de zéro : aucune variable n'est discriminante seule. Le signal
+vient des interactions entre variables, d'où l'avantage des arbres et du boosting.
 
 ## Conclusion
 
-> Meilleur modèle Orange, score de référence à battre avec l'AutoML (FLAML, H2O) à l'étape 4.
+Meilleur modèle Orange : **Gradient Boosting, AUC 0,647** (CV 5 plis). C'est la référence à
+battre à l'étape 4 : baseline Random Forest 0,675, H2O 0,677 et FLAML jusqu'à 0,693 sur le jeu
+de test (voir [automl.md](automl.md)). Les gains restent modestes : le dataset est difficile.
