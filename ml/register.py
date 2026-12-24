@@ -52,6 +52,7 @@ def main() -> None:
         "roc_auc": cand_auc,
         "f1": cand_metrics["f1"],
         "recall": cand_metrics["recall"],
+        "threshold": cand_metrics.get("threshold", 0.5),
         "data_version": run.data.tags.get("data_version", "unknown"),
     }.items():
         client.set_model_version_tag(name, v, key, str(value))

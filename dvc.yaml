@@ -78,10 +78,14 @@ stages:
     cmd: python -m ml.export_model
     deps:
       - ml/export_model.py
+      - ml/train.py
       - ingestion/drift.py
       - reports/registry.json
       - data/processed/train.csv
     params:
       - drift
+      - train.tune_threshold
+      - train.random_state
+      - evaluate.threshold
     outs:
       - models/serving

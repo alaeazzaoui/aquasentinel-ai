@@ -66,7 +66,7 @@ function PredictLab() {
       </div>
       <div className="flex flex-col items-center justify-center rounded-2xl bg-mist p-4">
         <Gauge value={result?.potability_proba} max={1} size={240}
-          label={result ? `classe : ${result.potable ? "potable" : "non potable"} (seuil 50 %)` : "lancer une prédiction"}
+          label={result ? `classe : ${result.potable ? "potable" : "non potable"} (seuil ${Math.round((result.threshold ?? 0.5) * 100)} %)` : "lancer une prédiction"}
           display={result ? fmtPct(result.potability_proba, 1) : "—"}
           color={C.s3} zones={[{ from: 0, to: 0.3, color: C.serious }]} />
         {result && (

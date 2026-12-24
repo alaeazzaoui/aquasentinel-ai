@@ -33,7 +33,7 @@ Mobile : `cd mobile; npx expo start`, scanner le QR code avec Expo Go.
 | 4 | 2 min | Dashboard · Vue d'ensemble, Temps réel | Flux en direct, carte, réservoirs, chaîne de données animée. Kafka UI : topics et partitions. |
 | 5 | 1 min | Wokwi | Tourner le potentiomètre du pH hors 6,5–8,5 → LED rouge → ST-010 en alerte sur le dashboard. |
 | 6 | 1 min | Dashboard · Station ST-002 | Envoyer le scénario « Fuite » → pression qui chute, alerte critique en quelques secondes. Prise en compte de l'alerte dans la page Alertes. |
-| 7 | 1 min | Prédictions IA / API `/docs` | Curseurs → probabilité + version du modèle + avertissement. `POST /api/v1/predict` depuis Swagger. |
+| 7 | 1 min | Prédictions IA / API `/docs` | Curseurs → probabilité + version du modèle + seuil réglé (35 %) + avertissement. Médianes ≈ 35 % (à la frontière) : Sulfates 250 → potable, pH 4 → non potable. `POST /api/v1/predict` depuis Swagger. |
 | 8 | 1 min | Mobile (Expo Go) | Mêmes données sur téléphone : stations, alertes, prédiction. |
 | 9 | 1 min | Dashboard · MLOps | Commande `python -m simulator.command ST-001 set_scenario gradual_drift`, puis attendre ≈ 6 min (à lancer pendant l’étape 4) : une variable dépasse ±0,5σ → « Dérive détectée ». Expliquer `python -m ml.retrain` (réentraînement + règle de promotion) et l'historique. |
 | 10 | 1 min | Kubernetes | `k8s/deploy.ps1 -SkipBuild`, `kubectl -n aquasentinel get pods`, `kubectl -n aquasentinel scale deployment consumer --replicas=3`. |

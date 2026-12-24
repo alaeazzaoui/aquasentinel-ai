@@ -65,7 +65,7 @@ export default function Predict() {
       <TwoTone light="Prédiction" bold="Potabilité IA" />
       <Card style={{ alignItems: "center" }}>
         <Gauge value={result?.potability_proba} display={result ? fmtPct(result.potability_proba, 1) : "—"}
-          label={result ? `classe : ${result.potable ? "potable" : "non potable"} (seuil 50 %)` : "en attente"}
+          label={result ? `classe : ${result.potable ? "potable" : "non potable"} (seuil ${Math.round((result.threshold ?? 0.5) * 100)} %)` : "en attente"}
           lowZone={0.3} />
         {result ? <Text style={styles.model}>{result.model_name} · v{result.model_version ?? "?"}</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}

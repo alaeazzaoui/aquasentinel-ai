@@ -21,10 +21,10 @@ from ml.common import FEATURES, ROOT, load_params
 def main() -> None:
     params = load_params()
     target = params["data"]["target"]
-    threshold = params["evaluate"]["threshold"]
-
     test = pd.read_csv(ROOT / "data" / "processed" / "test.csv")
     model = joblib.load(ROOT / "models" / "model.joblib")
+    # seuil réglé à l'entraînement (out-of-fold), sinon valeur de params.yaml
+    threshold = getattr(model, "decision_threshold_", params["evaluate"]["threshold"])
 
     y_true = test[target]
     y_proba = model.predict_proba(test[FEATURES])[:, 1]
@@ -39,6 +39,7 @@ def main() -> None:
         "pr_auc": average_precision_score(y_true, y_proba),
     }
     metrics = {k: round(float(v), 4) for k, v in metrics.items()}
+    metrics["threshold"] = float(threshold)
 
     out = ROOT / "reports"
     out.mkdir(exist_ok=True)

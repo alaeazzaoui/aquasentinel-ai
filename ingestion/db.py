@@ -94,7 +94,7 @@ def insert_measurement(c: Connection, msg, values: dict, flags: list[str], raw: 
 
 def insert_prediction(c: Connection, measurement_id: int, msg, potability: float | None,
                       model_name: str | None, model_version: str | None,
-                      anomaly: tuple) -> None:
+                      anomaly: tuple, threshold: float = 0.5) -> None:
     score, anomalous, top = anomaly
     c.execute(text("""
         INSERT INTO predictions (measurement_id, station_id, ts, potability_proba, potable,
@@ -103,7 +103,7 @@ def insert_prediction(c: Connection, measurement_id: int, msg, potability: float
         VALUES (:mid, :sid, :ts, :proba, :potable, :mn, :mv, :score, :anom,
                 CAST(:top AS JSONB))
     """), {"mid": measurement_id, "sid": msg.station_id, "ts": msg.timestamp,
-           "proba": potability, "potable": None if potability is None else potability >= 0.5,
+           "proba": potability, "potable": None if potability is None else potability >= threshold,
            "mn": model_name if potability is not None else None,
            "mv": model_version if potability is not None else None,
            "score": score, "anom": anomalous, "top": json.dumps(top)})

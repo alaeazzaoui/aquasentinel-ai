@@ -26,6 +26,10 @@ du Machine Learning et une chaîne MLOps complète.
 | Baseline Random Forest | 0,675 | **0,514** | **0,473** | 0,651 |
 | H2O AutoML | 0,677 | 0,425 | 0,309 | **0,674** |
 | **FLAML AutoML — en production (v2)** | **0,693** | 0,318 | 0,199 | 0,666 |
+| FLAML v2 avec seuil réglé (0,35) | 0,693 | **0,598** | **0,785** | 0,588 |
+
+Le seuil de décision n'est pas fixé à 0,5 : il maximise le F1 sur des prédictions
+out-of-fold du jeu d'entraînement (jamais le test) et voyage avec le modèle jusqu'à l'API.
 
 ## Architecture
 

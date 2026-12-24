@@ -4,6 +4,11 @@
 2. flaml    : AutoML FLAML (recherche du meilleur modèle + hyperparamètres)
 3. h2o      : H2O AutoML (leaderboard de modèles, dont ensembles empilés)
 
+Seuil de décision : pour chaque modèle déployable, le seuil qui maximise le F1 est choisi
+sur des prédictions out-of-fold du jeu d'entraînement (validation croisée, sans jamais
+regarder le test). Il est attaché au modèle (attribut `decision_threshold_`) et voyage avec
+lui : MLflow, registre, paquet de service, API.
+
 Tous les modèles sont évalués sur le même jeu de test. Le meilleur modèle *déployable*
 (baseline ou FLAML, sérialisables en scikit-learn sans JVM) est sauvegardé dans
 models/model.joblib. H2O sert de point de comparaison (son service demande une JVM).
@@ -17,6 +22,7 @@ import mlflow
 import numpy as np
 import pandas as pd
 from mlflow.models import infer_signature
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
@@ -27,6 +33,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -57,6 +64,25 @@ def data_version() -> str:
         if "md5:" in line:
             return line.split("md5:")[1].strip()
     return "unknown"
+
+
+def tune_threshold(model, X, y, seed, grid=None) -> tuple[float, float]:
+    """Seuil maximisant le F1 sur des prédictions out-of-fold (jeu d'entraînement seul).
+
+    Pour FLAML, on re-valide la meilleure configuration trouvée (estimateur scikit-learn
+    final) au lieu de relancer toute la recherche AutoML dans chaque pli.
+    """
+    if "automl" in model.named_steps:
+        est = Pipeline([("imputer", clone(model.named_steps["imputer"])),
+                        ("model", clone(model.named_steps["automl"].model.estimator))])
+    else:
+        est = clone(model)
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    oof = cross_val_predict(est, X, y, cv=cv, method="predict_proba")[:, 1]
+    grid = np.round(np.arange(0.20, 0.61, 0.01), 2) if grid is None else grid
+    scores = [f1_score(y, (oof >= t).astype(int)) for t in grid]
+    best = int(np.argmax(scores))
+    return float(grid[best]), round(float(scores[best]), 4)
 
 
 # --------------------------------------------------------------------------- modèles
@@ -159,7 +185,7 @@ def main() -> None:
     params = load_params()
     target = params["data"]["target"]
     tp = params["train"]
-    threshold = params["evaluate"]["threshold"]
+    threshold = params["evaluate"]["threshold"]   # seuil par défaut (H2O, réglage désactivé)
     seed = tp["random_state"]
 
     train_df = pd.read_csv(ROOT / "data" / "processed" / "train.csv")
@@ -195,8 +221,17 @@ def main() -> None:
                     model, run_params = train_flaml(X_train, y_train, tp["flaml"], seed)
                 else:
                     raise ValueError(f"Modèle inconnu : {name}")
+                thr, cv_f1 = threshold, None
+                if tp.get("tune_threshold", True):
+                    thr, cv_f1 = tune_threshold(model, X_train, y_train, seed)
+                    print(f"Seuil de décision (F1 out-of-fold {cv_f1}) : {thr}")
+                model.decision_threshold_ = thr
+                run_params = {**run_params, "decision_threshold": thr}
+                if cv_f1 is not None:
+                    mlflow.log_metric("cv_f1_at_threshold", cv_f1)
                 proba = model.predict_proba(X_test)[:, 1]
-                metrics = compute_metrics(y_test, proba, threshold)
+                metrics = compute_metrics(y_test, proba, thr)
+                metrics["threshold"] = thr
                 mlflow.sklearn.log_model(
                     model,
                     name="model",

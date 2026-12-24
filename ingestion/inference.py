@@ -36,6 +36,7 @@ class PotabilityModel:
         self.model = None
         self.name, self.version = config.MODEL_NAME, None
         self.info: dict = {}
+        self._tag_threshold: float | None = None   # tag `threshold` du registre (export)
         self._loaded_at = 0.0
         self.load()
 
@@ -63,6 +64,8 @@ class PotabilityModel:
         try:
             mlflow.set_tracking_uri(config.MLFLOW_TRACKING_URI)
             mv = MlflowClient().get_model_version_by_alias(config.MODEL_NAME, config.MODEL_ALIAS)
+            tag = mv.tags.get("threshold")
+            self._tag_threshold = float(tag) if tag else None
             if str(mv.version) == self.version and self.model is not None:
                 return
             self.model = mlflow.sklearn.load_model(
@@ -80,6 +83,18 @@ class PotabilityModel:
                     log.warning("Registre MLflow indisponible (%s) : modèle local utilisé", exc)
                 else:
                     log.error("Aucun modèle disponible : prédictions désactivées")
+
+    @property
+    def threshold(self) -> float:
+        """Seuil de décision : porté par le modèle (réglé à l'entraînement ou à l'export),
+        sinon tag `threshold` de la version dans le registre, sinon 0,5."""
+        thr = getattr(self.model, "decision_threshold_", None)
+        if thr is None:
+            thr = self._tag_threshold if self._tag_threshold is not None else 0.5
+        return float(thr)
+
+    def is_potable(self, proba: float | None) -> bool | None:
+        return None if proba is None else proba >= self.threshold
 
     def predict(self, values: dict) -> float | None:
         """Probabilité de potabilité, ou None si trop de paramètres manquent."""
