@@ -39,20 +39,6 @@ Mobile : `cd mobile; npx expo start`, scanner le QR code avec Expo Go.
 | 10 | 1 min | Kubernetes | `k8s/deploy.ps1 -SkipBuild`, `kubectl -n aquasentinel get pods`, `kubectl -n aquasentinel scale deployment consumer --replicas=3`. |
 | 11 | 30 s | GitHub | Une PR par étape, CI verte (ruff, pytest, builds). |
 
-## Questions probables
-
-- **Pourquoi Kafka en plus de MQTT ?** MQTT pour les capteurs (léger, QoS, Last Will) ; Kafka pour
-  la plateforme (persistance, rejeu, partitions = parallélisme du consommateur).
-- **Pourquoi l'AUC est-elle si basse ?** Dataset public difficile : variables indépendantes,
-  classes superposées (vu dans Orange). L'AutoML gagne 0,05 sur la référence Orange.
-- **Le modèle peut-il régresser ?** Non : un candidat n'est promu que s'il fait au moins aussi
-  bien que la production ; sinon il reste `@candidate` avec la raison du refus.
-- **Comment réentraîner sans étiquettes ?** La dérive est un signal : on réentraîne sur la
-  dernière version étiquetée (DVC). En réel, des analyses de laboratoire étiquetteraient une
-  partie des mesures.
-- **Pourquoi l'étape `export` ?** Le registre MLflow local contient des chemins Windows ; les
-  conteneurs chargent un paquet autonome produit et versionné par DVC.
-
 ## Après la démo
 
 ```powershell
