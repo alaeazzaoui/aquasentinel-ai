@@ -185,7 +185,7 @@ def main() -> None:
                 )
                 lb_path = ROOT / "reports" / "h2o_leaderboard.csv"
                 lb_path.parent.mkdir(exist_ok=True)
-                leaderboard.to_csv(lb_path, index=False)
+                leaderboard.to_csv(lb_path, index=False, lineterminator="\n")
                 mlflow.log_artifact(str(lb_path))
                 mlflow.log_artifacts(str(model_path).rsplit(os.sep, 1)[0], "h2o_model")
             else:
@@ -230,7 +230,7 @@ def main() -> None:
         "models": results,
     }
     (ROOT / "reports").mkdir(exist_ok=True)
-    with open(ROOT / "reports" / "model_comparison.json", "w", encoding="utf-8") as f:
+    with open(ROOT / "reports" / "model_comparison.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(summary, f, indent=2)
 
     print("\n=== Comparaison (test) ===")

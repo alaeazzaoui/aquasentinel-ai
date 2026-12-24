@@ -42,17 +42,16 @@ def main() -> None:
 
     out = ROOT / "reports"
     out.mkdir(exist_ok=True)
-    with open(out / "metrics.json", "w", encoding="utf-8") as f:
+    with open(out / "metrics.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(metrics, f, indent=2)
 
     # Courbes au format attendu par `dvc plots`
+    csv = {"index": False, "lineterminator": "\n"}  # LF : hash DVC identiques Windows/Linux
     fpr, tpr, _ = roc_curve(y_true, y_proba)
-    pd.DataFrame({"fpr": fpr, "tpr": tpr}).to_csv(out / "roc.csv", index=False)
+    pd.DataFrame({"fpr": fpr, "tpr": tpr}).to_csv(out / "roc.csv", **csv)
     prec, rec, _ = precision_recall_curve(y_true, y_proba)
-    pd.DataFrame({"recall": rec, "precision": prec}).to_csv(out / "pr.csv", index=False)
-    pd.DataFrame({"actual": y_true, "predicted": y_pred}).to_csv(
-        out / "predictions.csv", index=False
-    )
+    pd.DataFrame({"recall": rec, "precision": prec}).to_csv(out / "pr.csv", **csv)
+    pd.DataFrame({"actual": y_true, "predicted": y_pred}).to_csv(out / "predictions.csv", **csv)
 
     cm = confusion_matrix(y_true, y_pred)
     print("Matrice de confusion [[TN FP] [FN TP]] :", cm.tolist())

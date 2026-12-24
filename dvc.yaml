@@ -62,3 +62,14 @@ stages:
           x: actual
           y: predicted
           cache: false
+
+  register:
+    cmd: python -m ml.register
+    deps:
+      - ml/register.py
+      - reports/model_comparison.json
+    params:
+      - register
+    metrics:
+      - reports/registry.json:
+          cache: false

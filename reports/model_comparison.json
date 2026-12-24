@@ -1,37 +1,37 @@
 {
-  "best_deployable": "flaml",
-  "best_deployable_run_id": "51c15f96bcc8461987d26e2a5b983aa3",
-  "best_overall": "flaml",
+  "best_deployable": "baseline",
+  "best_deployable_run_id": "ed6fd19f55934801822d2376e5bdb02e",
+  "best_overall": "h2o",
   "models": {
     "baseline": {
-      "run_id": "f641f5ea512d4d3890d382136658c595",
+      "run_id": "ed6fd19f55934801822d2376e5bdb02e",
       "accuracy": 0.6509,
       "precision": 0.5628,
       "recall": 0.4727,
       "f1": 0.5138,
       "roc_auc": 0.6749,
       "pr_auc": 0.6121,
-      "train_seconds": 10.0
+      "train_seconds": 10.8
     },
     "flaml": {
-      "run_id": "51c15f96bcc8461987d26e2a5b983aa3",
-      "accuracy": 0.6662,
-      "precision": 0.7846,
-      "recall": 0.1992,
-      "f1": 0.3178,
-      "roc_auc": 0.6925,
-      "pr_auc": 0.6251,
-      "train_seconds": 131.7
+      "run_id": "e8600bec88354e899eae4423ab5ddf3d",
+      "accuracy": 0.6738,
+      "precision": 0.6875,
+      "recall": 0.3008,
+      "f1": 0.4185,
+      "roc_auc": 0.6744,
+      "pr_auc": 0.6092,
+      "train_seconds": 129.9
     },
     "h2o": {
-      "run_id": "967defcf5abf4b8194c110f4d263acce",
+      "run_id": "5cb263d2a77d4741b9e9aca04c0fb977",
       "accuracy": 0.6738,
       "precision": 0.681,
       "recall": 0.3086,
       "f1": 0.4247,
       "roc_auc": 0.6773,
       "pr_auc": 0.6158,
-      "train_seconds": 58.9
+      "train_seconds": 58.0
     }
   }
 }

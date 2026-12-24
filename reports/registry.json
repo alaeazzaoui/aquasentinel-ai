@@ -1,0 +1,12 @@
+{
+  "model_name": "water-potability",
+  "candidate_version": 1,
+  "candidate_approach": "baseline",
+  "candidate_roc_auc": 0.6749,
+  "previous_production_version": null,
+  "promoted": true,
+  "reason": "aucune version en production",
+  "production_version": 1,
+  "production_roc_auc": 0.6749,
+  "decided_at": "2026-12-23T23:54:13+00:00"
+}
