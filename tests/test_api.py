@@ -93,3 +93,17 @@ def test_invalid_scenario_command_rejected():
     r = client.post("/api/v1/stations/ST-001/commands",
                     json={"action": "set_scenario", "scenario": "leak"})
     assert r.status_code == 422
+
+
+def _preflight(origin):
+    headers = {"Origin": origin, "Access-Control-Request-Method": "GET"}
+    return client.options("/health", headers=headers)
+
+
+def test_cors_accepts_local_origins_on_any_port():
+    for origin in ("http://localhost:5173", "http://localhost:8082", "http://127.0.0.1:19006"):
+        assert _preflight(origin).headers.get("access-control-allow-origin") == origin
+
+
+def test_cors_rejects_foreign_origin():
+    assert "access-control-allow-origin" not in _preflight("http://evil.example").headers

@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from api.deps import cors_origins, get_engine, get_model
+from api.deps import cors_origin_regex, cors_origins, get_engine, get_model
 from api.routers import alerts, dashboard, mlops, predictions, stations
 from api.schemas import DISCLAIMER
 
@@ -24,6 +24,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins(),
+    allow_origin_regex=cors_origin_regex(),
     allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["*"],
 )
