@@ -46,3 +46,4 @@ Thumbs.db
 
 # Wokwi build
 wokwi/.pio/
+wokwi/build/

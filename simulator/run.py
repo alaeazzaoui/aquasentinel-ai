@@ -12,11 +12,16 @@ from __future__ import annotations
 
 import argparse
 import os
+import queue
 import time
+
+from dotenv import load_dotenv
 
 from simulator.network import DEFAULT_CONFIG, load_network
 from simulator.scenarios import SCENARIOS
 from simulator.sinks import ConsoleSink, FileSink, MqttSink
+
+load_dotenv()  # MQTT_HOST, MQTT_USER, MQTT_PASSWORD depuis .env
 
 
 def parse_args():
@@ -33,6 +38,20 @@ def parse_args():
     p.add_argument("--scenario", action="append", default=[], metavar="ST-XXX=scenario")
     p.add_argument("--list", action="store_true", help="affiche le réseau et quitte")
     return p.parse_args()
+
+
+def process_commands(sink, gateways) -> None:
+    """Applique les commandes MQTT reçues (set_scenario / activate / deactivate)."""
+    commands = getattr(sink, "commands", None)
+    while commands is not None:
+        try:
+            cmd = commands.get_nowait()
+        except queue.Empty:
+            return
+        if not any(gw.apply_command(cmd) for gw in gateways):
+            print(f"Commande pour une station inconnue ignorée : {cmd}")
+        else:
+            print(f"Commande appliquée : {cmd}")
 
 
 def main() -> None:
@@ -63,6 +82,7 @@ def main() -> None:
     try:
         while True:
             now = time.monotonic()
+            process_commands(sink, gateways)
             for gw in gateways:
                 gw.tick(now, args.speed)
             if args.duration and now - start >= args.duration:
@@ -74,6 +94,8 @@ def main() -> None:
         for gw in gateways:
             gw.flush()
             print(f"{gw.id} : {gw.stats}")
+        if hasattr(sink, "close"):
+            sink.close()
 
 
 if __name__ == "__main__":

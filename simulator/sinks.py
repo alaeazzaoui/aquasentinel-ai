@@ -38,20 +38,66 @@ class FileSink:
         return True
 
 
+SIMULATOR_STATUS_TOPIC = "aquasentinel/simulator/status"
+COMMANDS_TOPIC = "aquasentinel/+/+/+/commands"
+
+
 class MqttSink:
+    """Publication MQTT avancée :
+    - QoS 1 (au moins une fois) pour toutes les publications
+    - statuts publiés en `retain` : un nouvel abonné connaît tout de suite l'état des stations
+    - Last Will : si le simulateur disparaît, le broker publie `offline` à sa place
+    - abonnement aux commandes à distance (aquasentinel/{zone}/{gw}/{station}/commands)
+    """
+
     def __init__(self, host: str, port: int, username: str | None = None,
                  password: str | None = None, client_id: str = "aquasentinel-simulator"):
+        import queue
+
         import paho.mqtt.client as mqtt
 
+        self.commands: queue.Queue = queue.Queue()
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)
         if username:
             self.client.username_pw_set(username, password)
+        self.client.will_set(SIMULATOR_STATUS_TOPIC, json.dumps(
+            {"component": "simulator", "status": "offline", "reason": "connexion perdue"}),
+            qos=1, retain=True)
+        self.client.on_connect = self._on_connect
+        self.client.on_message = self._on_message
         self.client.reconnect_delay_set(min_delay=1, max_delay=30)
         self.client.connect_async(host, port, keepalive=30)
         self.client.loop_start()
 
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            print(f"Connexion MQTT refusée : {reason_code}")
+            return
+        print("MQTT connecté")
+        client.publish(SIMULATOR_STATUS_TOPIC, json.dumps(
+            {"component": "simulator", "status": "online", "reason": "démarrage"}),
+            qos=1, retain=True)
+        client.subscribe(COMMANDS_TOPIC, qos=1)
+
+    def _on_message(self, client, userdata, msg):
+        try:
+            cmd = json.loads(msg.payload)
+            cmd["station_id"] = msg.topic.split("/")[3]
+            self.commands.put(cmd)
+        except (ValueError, IndexError):
+            print(f"Commande illisible ignorée : {msg.topic}")
+
     def publish(self, topic: str, payload: dict) -> bool:
         if not self.client.is_connected():
             return False                    # la passerelle garde le message en tampon
-        info = self.client.publish(topic, json.dumps(payload, ensure_ascii=False), qos=1)
+        retain = topic.endswith("/status")
+        info = self.client.publish(topic, json.dumps(payload, ensure_ascii=False), qos=1,
+                                   retain=retain)
         return info.rc == 0
+
+    def close(self) -> None:
+        self.client.publish(SIMULATOR_STATUS_TOPIC, json.dumps(
+            {"component": "simulator", "status": "offline", "reason": "arrêt normal"}),
+            qos=1, retain=True).wait_for_publish(3)
+        self.client.loop_stop()
+        self.client.disconnect()

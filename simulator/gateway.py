@@ -84,6 +84,36 @@ class Gateway:
              "status": status, "reason": reason, "timestamp": now_iso()},
         )
 
+    # ------------------------------------------------------------------ commandes
+    def apply_command(self, cmd: dict) -> bool:
+        """Applique une commande reçue à distance. Renvoie False si la station n'est pas ici.
+
+        Commandes : {"action": "set_scenario", "scenario": "leak"} | {"action": "activate"}
+                    | {"action": "deactivate"}
+        """
+        st = self.stations.get(cmd.get("station_id"))
+        if st is None:
+            return False
+        action = cmd.get("action")
+        try:
+            if action == "set_scenario":
+                st.set_scenario(cmd["scenario"])
+                status, reason = "online" if st.active else "offline", f"scénario -> {st.scenario}"
+            elif action == "activate":
+                st.active = True
+                status, reason = "online", "station activée à distance"
+            elif action == "deactivate":
+                st.active = False
+                status, reason = "offline", "station désactivée à distance"
+            else:
+                raise ValueError(f"action inconnue : {action}")
+        except (KeyError, ValueError) as exc:
+            status, reason = "command_rejected", str(exc)
+        self._status(st, status, reason)
+        if status != "command_rejected":
+            self.online[st.id] = st.active
+        return True
+
     # ------------------------------------------------------------------ boucle
     def tick(self, now: float, speed: float) -> None:
         for sid, st in self.stations.items():
