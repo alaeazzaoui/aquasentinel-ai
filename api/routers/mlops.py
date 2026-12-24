@@ -26,6 +26,11 @@ def _version_info(client: MlflowClient, alias: str) -> dict | None:
     except MlflowException:
         return None
     run = client.get_run(mv.run_id)
+    metrics = {k: round(v, 4) for k, v in run.data.metrics.items()}
+    # métriques de test au seuil servi (tags posés par ml/export_model.py)
+    for k in ("accuracy", "precision", "recall", "f1"):
+        if f"test_{k}" in mv.tags:
+            metrics[k] = float(mv.tags[f"test_{k}"])
     return {
         "version": mv.version,
         "alias": alias,
@@ -36,7 +41,8 @@ def _version_info(client: MlflowClient, alias: str) -> dict | None:
         "registered_at": mv.creation_timestamp,
         "promoted_at": mv.tags.get("promoted_at"),
         "run_id": mv.run_id,
-        "metrics": {k: round(v, 4) for k, v in run.data.metrics.items()},
+        "threshold": float(mv.tags["threshold"]) if "threshold" in mv.tags else None,
+        "metrics": metrics,
     }
 
 
@@ -93,6 +99,7 @@ def _bundle_info() -> dict | None:
         "decision": "exported", "decision_reason": info.get("decision_reason"),
         "data_version": info.get("data_version"), "registered_at": None,
         "promoted_at": info.get("exported_at"), "run_id": info.get("run_id"),
+        "threshold": info.get("threshold"),
         "metrics": info.get("metrics", {}),
     }
 

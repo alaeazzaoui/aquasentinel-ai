@@ -60,7 +60,7 @@ function ModelHero({ v, serving, decision }) {
         </div>
       </Ring>
       <div className="min-w-[240px] flex-1">
-        <p className="font-mono text-xs text-aqua">water-potability @production</p>
+        <p className="font-mono text-xs text-aqua">water-potability @production{v.threshold != null ? ` · seuil ${Math.round(v.threshold * 100)} %` : ""}</p>
         <p className="mt-1 font-display text-3xl font-extrabold">v{v.version} · {APPROACH[v.approach] ?? v.approach}</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
           {[["F1", m.f1], ["Rappel", m.recall], ["PR AUC", m.pr_auc]].map(([k, val]) => (

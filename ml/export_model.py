@@ -13,6 +13,11 @@ Seuil de décision : si le modèle en production n'en porte pas (versions antér
 réglage), il est calibré ici sur des prédictions out-of-fold du jeu d'entraînement
 (F1 maximal), sans réentraîner le modèle servi ni regarder le jeu de test.
 
+Les métriques de classement (exactitude, précision, rappel, F1) sont recalculées sur le
+jeu de test au seuil servi : celles du run MLflow d'une version antérieure au réglage
+correspondent au seuil 0,5. Elles sont écrites dans model_info.json et en tags `test_*`
+de la version du registre (lus par l'API).
+
 Les images Docker / Kubernetes chargent ce paquet (MODEL_SOURCE=bundle).
 """
 import json
@@ -23,6 +28,7 @@ import joblib
 import mlflow
 import pandas as pd
 from mlflow import MlflowClient
+from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 
 from ingestion.drift import build_profile
 from ml.common import FEATURES, ROOT, load_params
@@ -48,6 +54,19 @@ def ensure_threshold(model, params: dict) -> dict:
     return {"threshold": thr, "threshold_source": "export", "threshold_cv_f1": cv_f1}
 
 
+def threshold_metrics(model, params: dict) -> dict:
+    """Métriques de classement sur le jeu de test au seuil servi par le modèle."""
+    test = pd.read_csv(ROOT / "data" / "processed" / "test.csv")
+    y_true = test[params["data"]["target"]]
+    y_pred = (model.predict_proba(test[FEATURES])[:, 1] >= model.decision_threshold_).astype(int)
+    return {
+        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),
+        "precision": round(float(precision_score(y_true, y_pred, zero_division=0)), 4),
+        "recall": round(float(recall_score(y_true, y_pred)), 4),
+        "f1": round(float(f1_score(y_true, y_pred)), 4),
+    }
+
+
 def main() -> None:
     params = load_params()
     name = params["register"]["model_name"]
@@ -64,6 +83,9 @@ def main() -> None:
         info.update(ensure_threshold(model, params))
         joblib.dump(model, OUT / "model.joblib")
         client.set_model_version_tag(name, mv.version, "threshold", str(info["threshold"]))
+        at_thr = threshold_metrics(model, params)
+        for k, v in at_thr.items():
+            client.set_model_version_tag(name, mv.version, f"test_{k}", str(v))
         run = client.get_run(mv.run_id)
         info.update({
             "version": str(mv.version),
@@ -71,7 +93,8 @@ def main() -> None:
             "run_id": mv.run_id,
             "data_version": mv.tags.get("data_version"),
             "decision_reason": mv.tags.get("decision_reason"),
-            "metrics": {k: round(v, 4) for k, v in run.data.metrics.items()},
+            "metrics": {**{k: round(v, 4) for k, v in run.data.metrics.items()}, **at_thr},
+            "metrics_threshold": info["threshold"],
             "source": "mlflow-registry",
         })
     except Exception as exc:  # registre absent : on sert le dernier modèle entraîné
@@ -79,7 +102,9 @@ def main() -> None:
         info.update(ensure_threshold(model, params))
         joblib.dump(model, OUT / "model.joblib")
         source = f"models/model.joblib ({exc.__class__.__name__})"
-        info.update({"version": "local", "source": source})
+        info.update({"version": "local", "source": source,
+                     "metrics": threshold_metrics(model, params),
+                     "metrics_threshold": info["threshold"]})
 
     with open(OUT / "model_info.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(info, f, indent=2, ensure_ascii=False)

@@ -77,7 +77,8 @@ export default function Settings() {
             <Row label="Nom" value={mlops.model_name} />
             <Row label="Version" value={`v${prod.version} · ${prod.approach}`} />
             <Row label="ROC AUC (test)" value={fmtNum(prod.metrics?.roc_auc, 4)} />
-            <Row label="F1 / rappel" value={`${fmtNum(prod.metrics?.f1, 3)} / ${fmtNum(prod.metrics?.recall, 3)}`} />
+            <Row label={prod.threshold != null ? `F1 / rappel (seuil ${Math.round(prod.threshold * 100)} %)` : "F1 / rappel"}
+              value={`${fmtNum(prod.metrics?.f1, 3)} / ${fmtNum(prod.metrics?.recall, 3)}`} />
             <Row label="Décision" value={prod.decision_reason ?? prod.decision ?? "—"} />
           </>
         ) : <Text style={styles.hint}>Indisponible.</Text>}

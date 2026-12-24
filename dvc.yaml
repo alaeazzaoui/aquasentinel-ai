@@ -82,8 +82,10 @@ stages:
       - ingestion/drift.py
       - reports/registry.json
       - data/processed/train.csv
+      - data/processed/test.csv
     params:
       - drift
+      - data.target
       - train.tune_threshold
       - train.random_state
       - evaluate.threshold
