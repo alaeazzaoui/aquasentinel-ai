@@ -1,18 +1,36 @@
-import { useState } from "react";
+import { Table2, TrendingUp } from "lucide-react";
+import { useId, useState } from "react";
 import {
-  CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 
 import { fmtDateTime, fmtNum, fmtTime, PARAMS } from "../lib/format.js";
-import { Empty, Table } from "./ui.jsx";
+import { C, Empty, Table } from "./ui.jsx";
 
-/**
- * Une série = un graphique (pas de double axe). Ligne 2px, réticule + infobulle,
- * unité sur l'axe, anomalies détectées marquées, vue tableau disponible.
- */
 const GAP_MS = 60_000;
 
-export default function TimeSeriesChart({ data, param, height = 240, thresholds = [] }) {
+function TipBox({ active, payload, meta, unit }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  if (p.v == null) return null;
+  return (
+    <div className="glass rounded-xl px-3 py-2 text-xs">
+      <p className="text-ink-2">{fmtDateTime(p.t)}</p>
+      <p className="tabular mt-0.5 text-sm font-semibold text-ink">
+        {meta.label} : {fmtNum(p.v)}{unit}
+      </p>
+      {p.anomaly && <p className="mt-0.5 font-medium" style={{ color: C.critical }}>● Anomalie détectée</p>}
+      {p.flags?.length > 0 && <p className="mt-0.5 text-ink-3">{p.flags.join(", ")}</p>}
+    </div>
+  );
+}
+
+/**
+ * Une série = un graphique (pas de double axe). Trait 2px + aire en dégradé, réticule + infobulle,
+ * unité sur l'axe, anomalies marquées, coupures de flux visibles, vue tableau disponible.
+ */
+export default function TimeSeriesChart({ data, param, height = 220, thresholds = [], color = C.s1 }) {
+  const gid = useId();
   const [asTable, setAsTable] = useState(false);
   const meta = PARAMS[param] ?? { label: param, unit: "" };
   const raw = (data ?? []).map((m) => ({
@@ -21,96 +39,79 @@ export default function TimeSeriesChart({ data, param, height = 240, thresholds 
     anomaly: m.is_anomaly_detected,
     flags: m.quality_flags,
   }));
-  // Coupure de la courbe quand le flux s'est interrompu (> 60 s sans mesure) : pas de fausse interpolation
   const points = [];
   raw.forEach((p, i) => {
     if (i > 0 && p.t - raw[i - 1].t > GAP_MS) points.push({ t: raw[i - 1].t + 1, v: null, gap: true });
     points.push(p);
   });
-
-  if (!points.some((p) => p.v !== null)) return <Empty>Pas de valeur pour ce paramètre.</Empty>;
-
+  const valid = raw.filter((p) => p.v != null);
   const unit = meta.unit && meta.unit !== "0/1" ? ` ${meta.unit}` : "";
+  const last = valid.at(-1);
 
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between text-xs text-ink-2">
-        <span>{meta.label}{meta.unit ? ` (${meta.unit})` : ""}</span>
-        <button type="button" className="underline" onClick={() => setAsTable((x) => !x)}>
-          {asTable ? "Voir le graphique" : "Voir le tableau"}
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div>
+          <p className="text-xs font-medium tracking-wide text-ink-2">{meta.label}</p>
+          <p className="tabular font-display text-2xl font-extrabold">
+            {last ? fmtNum(last.v) : "—"}
+            <span className="ml-1 text-sm font-normal text-ink-3">{meta.unit}</span>
+          </p>
+        </div>
+        <button type="button" onClick={() => setAsTable((x) => !x)}
+          className="rounded-lg p-1.5 text-ink-3 transition hover:bg-mist-2 hover:text-ink"
+          aria-label={asTable ? "Voir le graphique" : "Voir le tableau"} title={asTable ? "Graphique" : "Tableau"}>
+          {asTable ? <TrendingUp size={16} /> : <Table2 size={16} />}
         </button>
       </div>
-      {asTable ? (
-        <div className="max-h-64 overflow-y-auto">
+      {!valid.length ? <Empty>Pas de valeur sur la période.</Empty> : asTable ? (
+        <div className="overflow-y-auto" style={{ maxHeight: height }}>
           <Table
             rowKey={(r) => r.t}
-            rows={points.filter((p) => !p.gap).reverse()}
+            rows={valid.slice().reverse()}
             columns={[
               { key: "t", label: "Horodatage", render: (r) => fmtDateTime(r.t) },
-              { key: "v", label: `${meta.label}${unit}`, right: true, render: (r) => fmtNum(r.v) },
-              { key: "flags", label: "Indicateurs", render: (r) => r.flags?.join(", ") || "—" },
+              { key: "v", label: `Valeur${unit}`, right: true, render: (r) => fmtNum(r.v) },
+              { key: "a", label: "Anomalie", render: (r) => (r.anomaly ? "Oui" : "—") },
             ]}
           />
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={height}>
-          <LineChart data={points} margin={{ top: 8, right: 16, bottom: 4, left: 4 }}>
-            <CartesianGrid stroke="#e7e7e7" vertical={false} />
-            <XAxis
-              dataKey="t"
-              type="number"
-              scale="time"
-              domain={["dataMin", "dataMax"]}
-              tickFormatter={fmtTime}
-              stroke="#c2c2c2"
-              tick={{ fill: "#666666", fontSize: 11 }}
-              minTickGap={40}
-            />
-            <YAxis
-              stroke="#c2c2c2"
-              tick={{ fill: "#666666", fontSize: 11 }}
-              width={56}
-              domain={["auto", "auto"]}
-              tickFormatter={(v) => fmtNum(v, 1)}
-              label={meta.unit ? {
-                value: meta.unit, angle: -90, position: "insideLeft", fill: "#666666", fontSize: 11,
-              } : undefined}
-            />
-            {thresholds.map((th) => (
-              <ReferenceLine
-                key={th.label}
-                y={th.value}
-                stroke="#666666"
-                strokeDasharray="4 4"
-                label={{ value: th.label, fill: "#666666", fontSize: 11, position: "insideTopRight" }}
-              />
+          <AreaChart data={points} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id={`a${gid}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor={color} stopOpacity="0.35" />
+                <stop offset="1" stopColor={color} stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <CartesianGrid stroke={C.grid} strokeDasharray="0" vertical={false} />
+            <XAxis dataKey="t" type="number" scale="time" domain={["dataMin", "dataMax"]}
+              tickFormatter={fmtTime} stroke={C.axis} tick={{ fill: C.ink2, fontSize: 11 }}
+              tickLine={false} minTickGap={50} />
+            <YAxis stroke={C.axis} tick={{ fill: C.ink2, fontSize: 11 }} tickLine={false} axisLine={false}
+              width={52} domain={["auto", "auto"]} tickFormatter={(v) => fmtNum(v, 1)}
+              label={meta.unit ? { value: meta.unit, angle: -90, position: "insideLeft", fill: C.ink2, fontSize: 10, dx: 4 } : undefined} />
+            {thresholds?.map((th) => (
+              <ReferenceLine key={th.label} y={th.value} stroke={C.ink2} strokeDasharray="4 4"
+                label={{ value: th.label, fill: C.ink2, fontSize: 10, position: "insideTopRight" }} />
             ))}
-            <Tooltip
-              cursor={{ stroke: "#666666", strokeWidth: 1 }}
-              labelFormatter={(t) => fmtDateTime(t)}
-              formatter={(v, _n, item) => [
-                `${fmtNum(v)}${unit}${item.payload.anomaly ? " — anomalie détectée" : ""}`,
-                meta.label,
-              ]}
-              contentStyle={{ borderRadius: 6, borderColor: "#e7e7e7", fontSize: 12 }}
-            />
-            <Line
-              dataKey="v"
-              stroke="#257de0"
-              strokeWidth={2}
-              connectNulls={false}
-              isAnimationActive={false}
+            <Tooltip content={<TipBox meta={meta} unit={unit} />}
+              cursor={{ stroke: C.ink2, strokeWidth: 1, strokeDasharray: "3 3" }} />
+            <Area dataKey="v" type="monotone" stroke={color} strokeWidth={2} fill={`url(#a${gid})`}
+              connectNulls={false} isAnimationActive={false}
               dot={(props) => {
                 const { cx, cy, payload, index } = props;
                 if (!payload.anomaly || cx == null || cy == null) return <g key={index} />;
                 return (
-                  <circle key={index} cx={cx} cy={cy} r={5} fill="#dc3c3d" stroke="#ffffff"
-                    strokeWidth={2} />
+                  <g key={index}>
+                    <circle cx={cx} cy={cy} r={9} fill={C.critical} opacity="0.25" />
+                    <circle cx={cx} cy={cy} r={4.5} fill={C.critical} stroke={C.surface} strokeWidth={2} />
+                  </g>
                 );
               }}
-              activeDot={{ r: 5, stroke: "#ffffff", strokeWidth: 2 }}
-            />
-          </LineChart>
+              activeDot={{ r: 5, stroke: C.surface, strokeWidth: 2, fill: color }} />
+          </AreaChart>
         </ResponsiveContainer>
       )}
     </div>

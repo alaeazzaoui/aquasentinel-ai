@@ -1,3 +1,5 @@
+import "@fontsource-variable/open-sans";
+import "@fontsource/jetbrains-mono/400.css";
 import "leaflet/dist/leaflet.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
