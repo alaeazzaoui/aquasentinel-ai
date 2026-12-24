@@ -1,0 +1,5 @@
+# Contrôle d'accès MQTT : chaque client n'accède qu'aux topics AquaSentinel
+user aquasentinel
+topic readwrite aquasentinel/#
+# lecture des statistiques du broker (healthcheck Docker)
+topic read $SYS/#

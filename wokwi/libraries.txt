@@ -1,0 +1,3 @@
+# Bibliothèques Arduino (Wokwi les installe automatiquement)
+PubSubClient
+ArduinoJson

@@ -1,0 +1,33 @@
+# Réseau IoT virtuel AquaSentinel : 3 zones, 1 passerelle par zone, 3 stations par passerelle.
+# Coordonnées, plages et profils = hypothèses de simulation (pas des normes réglementaires).
+
+defaults:
+  sampling_interval_s: 5        # intervalle d'émission d'une station
+  heartbeat_interval_s: 15      # heartbeat des passerelles
+  offline_after_missed: 3       # station déclarée hors ligne après N intervalles sans message
+  firmware: "1.0.0"
+
+gateways:
+  - id: GW-N
+    zone: nord
+    name: Passerelle Nord
+  - id: GW-C
+    zone: centre
+    name: Passerelle Centre
+  - id: GW-S
+    zone: sud
+    name: Passerelle Sud
+
+stations:
+  # --- Zone Nord ---
+  - { id: ST-001, name: Captage Nord,        type: quality, gateway: GW-N, lat: 34.0331, lon: -5.0003 }
+  - { id: ST-002, name: Conduite Nord,       type: leak,    gateway: GW-N, lat: 34.0352, lon: -4.9951 }
+  - { id: ST-003, name: Réservoir Nord,      type: level,   gateway: GW-N, lat: 34.0389, lon: -4.9987 }
+  # --- Zone Centre ---
+  - { id: ST-004, name: Station Centre,      type: quality, gateway: GW-C, lat: 34.0209, lon: -5.0078 }
+  - { id: ST-005, name: Conduite Centre,     type: leak,    gateway: GW-C, lat: 34.0187, lon: -5.0121 }
+  - { id: ST-006, name: Château d'eau Centre, type: level,  gateway: GW-C, lat: 34.0233, lon: -5.0154 }
+  # --- Zone Sud ---
+  - { id: ST-007, name: Forage Sud,          type: quality, gateway: GW-S, lat: 34.0054, lon: -5.0012 }
+  - { id: ST-008, name: Conduite Sud,        type: leak,    gateway: GW-S, lat: 34.0021, lon: -4.9968 }
+  - { id: ST-009, name: Réservoir Sud,       type: level,   gateway: GW-S, lat: 33.9987, lon: -5.0049 }

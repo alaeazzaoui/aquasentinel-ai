@@ -14,6 +14,9 @@ venv/
 !.env.example
 kaggle.json
 
+# Flux enregistrés par le simulateur (--sink file)
+data/stream/
+
 # Données et modèles : suivis par DVC (DVC crée lui-même les .gitignore nécessaires
 # et Git ne garde que les fichiers .dvc / dvc.lock)
 
@@ -43,3 +46,4 @@ Thumbs.db
 
 # Wokwi build
 wokwi/.pio/
+wokwi/build/
