@@ -120,6 +120,7 @@ class PredictInput(BaseModel):
 class PredictOutput(BaseModel):
     potability_proba: float
     potable: bool
+    threshold: float = 0.5          # seuil de décision du modèle (réglé à l'entraînement)
     model_name: str
     model_version: str | None
     disclaimer: str = DISCLAIMER

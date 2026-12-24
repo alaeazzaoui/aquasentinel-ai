@@ -1,37 +1,39 @@
 {
   "best_deployable": "flaml",
-  "best_deployable_run_id": "a2b5f93748e74146a4f47c1d41ef6be9",
+  "best_deployable_run_id": "ff72d1e6c23c47e9b5024e540d44ab0c",
   "best_overall": "flaml",
   "models": {
     "baseline": {
-      "run_id": "82be3bc948ca4677bdf68613a5b16973",
-      "accuracy": 0.6509,
-      "precision": 0.5628,
-      "recall": 0.4727,
-      "f1": 0.5138,
+      "run_id": "dc5388f16b904cd3a96a1a0604bc7895",
+      "accuracy": 0.5534,
+      "precision": 0.4592,
+      "recall": 0.8125,
+      "f1": 0.5867,
       "roc_auc": 0.6749,
       "pr_auc": 0.6121,
-      "train_seconds": 8.4
+      "threshold": 0.41,
+      "train_seconds": 16.4
     },
     "flaml": {
-      "run_id": "a2b5f93748e74146a4f47c1d41ef6be9",
-      "accuracy": 0.6662,
-      "precision": 0.7846,
-      "recall": 0.1992,
-      "f1": 0.3178,
-      "roc_auc": 0.6932,
-      "pr_auc": 0.6248,
-      "train_seconds": 129.3
+      "run_id": "ff72d1e6c23c47e9b5024e540d44ab0c",
+      "accuracy": 0.5823,
+      "precision": 0.4763,
+      "recall": 0.707,
+      "f1": 0.5692,
+      "roc_auc": 0.6828,
+      "pr_auc": 0.6187,
+      "threshold": 0.35,
+      "train_seconds": 131.7
     },
     "h2o": {
-      "run_id": "a1199e0a0bed4ea49d430c2f782ea425",
+      "run_id": "09e11d3d45484e83ac56de31646fc5c2",
       "accuracy": 0.6738,
       "precision": 0.681,
       "recall": 0.3086,
       "f1": 0.4247,
       "roc_auc": 0.6773,
       "pr_auc": 0.6158,
-      "train_seconds": 52.8
+      "train_seconds": 57.4
     }
   }
 }

@@ -53,8 +53,8 @@ stages:
       size: 431
     - path: ml/train.py
       hash: md5
-      md5: c524ef50dc223d2a93d66650583b2b70
-      size: 9108
+      md5: 309f2f09569a887250139cae3908355f
+      size: 11063
     params:
       params.yaml:
         evaluate.threshold: 0.5
@@ -66,6 +66,7 @@ stages:
           - baseline
           - flaml
           - h2o
+          tune_threshold: true
           baseline:
             impute_strategy: median
             n_estimators: 300
@@ -90,21 +91,21 @@ stages:
     outs:
     - path: models/h2o
       hash: md5
-      md5: 3f5e35336cee47f83a90e593d92ccef4.dir
-      size: 7091225
+      md5: 6d5fec2a1aa6eff5320f81e2b2e82dd3.dir
+      size: 7091983
       nfiles: 1
     - path: models/model.joblib
       hash: md5
-      md5: 67c4340dc16362b80423762f34820489
-      size: 21038063
+      md5: d7e42bd3c6bc4a8c44bc52d677a4069e
+      size: 8095118
     - path: reports/h2o_leaderboard.csv
       hash: md5
-      md5: 64cc5b7dd502dfaf4eb7da6f7f131407
-      size: 3433
+      md5: df0faef9a870c7f86957f58b51b3e167
+      size: 3455
     - path: reports/model_comparison.json
       hash: md5
-      md5: 68a0d3ef40b51610335a682e04b918a1
-      size: 885
+      md5: 85b9852741ac6ae9fb3829a069c8d177
+      size: 935
   evaluate:
     cmd: python -m ml.evaluate
     deps:
@@ -118,12 +119,12 @@ stages:
       size: 431
     - path: ml/evaluate.py
       hash: md5
-      md5: 8d78ff861787123242f3af34b0ccc2fb
-      size: 2084
+      md5: f225e2c6f1306894d465e2b2867b4617
+      size: 2248
     - path: models/model.joblib
       hash: md5
-      md5: 67c4340dc16362b80423762f34820489
-      size: 21038063
+      md5: d7e42bd3c6bc4a8c44bc52d677a4069e
+      size: 8095118
     params:
       params.yaml:
         evaluate:
@@ -131,31 +132,31 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: fa8d586c3edb1f09fb657d6d4152064f
-      size: 124
+      md5: 3e4db15a215357cdcb0bf0faa7bd9cbb
+      size: 144
     - path: reports/pr.csv
       hash: md5
-      md5: ce4cb13b582655ac7e52b375fb9c27f0
-      size: 18544
+      md5: 581ff2978f14bd6fd55cb08de2ebd1e8
+      size: 18648
     - path: reports/predictions.csv
       hash: md5
-      md5: 54b981fbccd9877791ee016ae24d6d13
+      md5: 311f70684134d3ee5a48ab5d559e7dbb
       size: 2641
     - path: reports/roc.csv
       hash: md5
-      md5: cc0da314eca0c7e6aaf38cd704b43a0b
-      size: 4407
+      md5: b072949bea93f3843a68bd0cc8fc0622
+      size: 4381
   register:
     cmd: python -m ml.register
     deps:
     - path: ml/register.py
       hash: md5
-      md5: c89d4385e79c4f82dc683955bf1bdc14
-      size: 4381
+      md5: 3e23098b36b5cbd66a94b030aa30e0e3
+      size: 4438
     - path: reports/model_comparison.json
       hash: md5
-      md5: 68a0d3ef40b51610335a682e04b918a1
-      size: 885
+      md5: 85b9852741ac6ae9fb3829a069c8d177
+      size: 935
     params:
       params.yaml:
         register:
@@ -165,7 +166,7 @@ stages:
     outs:
     - path: reports/registry.json
       hash: md5
-      md5: ee3d948116028009dca16dcc9c224505
+      md5: 3b68892a5583dbbde175179ba15e874a
       size: 344
   export:
     cmd: python -m ml.export_model
@@ -180,11 +181,15 @@ stages:
       size: 6222
     - path: ml/export_model.py
       hash: md5
-      md5: 2a65f957b8998c41f8943b90662a8364
-      size: 2834
+      md5: 5119c3e442d4cfbf0c557f5c51b3faba
+      size: 4306
+    - path: ml/train.py
+      hash: md5
+      md5: 309f2f09569a887250139cae3908355f
+      size: 11063
     - path: reports/registry.json
       hash: md5
-      md5: ee3d948116028009dca16dcc9c224505
+      md5: 3b68892a5583dbbde175179ba15e874a
       size: 344
     params:
       params.yaml:
@@ -195,9 +200,12 @@ stages:
           mean_shift_threshold: 0.5
           ood_threshold: 0.1
           min_drifted_features: 1
+        evaluate.threshold: 0.5
+        train.random_state: 42
+        train.tune_threshold: true
     outs:
     - path: models/serving
       hash: md5
-      md5: c6b34c996f5e53297378a22d95228ada.dir
-      size: 21045039
+      md5: 8f67bdb04cf3d823046b55b296f0de71.dir
+      size: 21045152
       nfiles: 3

@@ -82,7 +82,7 @@ class Processor:
             potability = self.model.predict(values) if msg.station_type == "quality" else None
             anomaly = self.detector.score(msg.station_id, msg.station_type, values)
             db.insert_prediction(c, mid, msg, potability, self.model.name, self.model.version,
-                                 anomaly)
+                                 anomaly, threshold=self.model.threshold)
             self.stats["predictions"] += 1
 
             for spec in build_alerts(msg.station_type, values, flags, anomaly, potability):

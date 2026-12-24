@@ -1,8 +1,9 @@
 {
-  "accuracy": 0.6662,
-  "precision": 0.7846,
-  "recall": 0.1992,
-  "f1": 0.3178,
-  "roc_auc": 0.6932,
-  "pr_auc": 0.6248
+  "accuracy": 0.5823,
+  "precision": 0.4763,
+  "recall": 0.707,
+  "f1": 0.5692,
+  "roc_auc": 0.6828,
+  "pr_auc": 0.6187,
+  "threshold": 0.35
 }

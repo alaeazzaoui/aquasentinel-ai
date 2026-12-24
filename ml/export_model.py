@@ -4,15 +4,19 @@ Le registre MLflow local (SQLite + mlruns/) stocke des chemins absolus Windows, 
 depuis un conteneur Linux. On exporte donc la version `@production` dans :
 
 - models/serving/model.joblib : le modèle (pipeline scikit-learn) ;
-- models/serving/model_info.json : nom, version, approche, métriques, version des données ;
+- models/serving/model_info.json : nom, version, approche, métriques, version des données,
+  seuil de décision ;
 - models/serving/reference_profile.json : profil des données d'entraînement pour la
   détection de dérive (ingestion/drift.py).
+
+Seuil de décision : si le modèle en production n'en porte pas (versions antérieures au
+réglage), il est calibré ici sur des prédictions out-of-fold du jeu d'entraînement
+(F1 maximal), sans réentraîner le modèle servi ni regarder le jeu de test.
 
 Les images Docker / Kubernetes chargent ce paquet (MODEL_SOURCE=bundle).
 """
 import json
 import os
-import shutil
 from datetime import datetime, timezone
 
 import joblib
@@ -22,8 +26,26 @@ from mlflow import MlflowClient
 
 from ingestion.drift import build_profile
 from ml.common import FEATURES, ROOT, load_params
+from ml.train import tune_threshold
 
 OUT = ROOT / "models" / "serving"
+
+
+def ensure_threshold(model, params: dict) -> dict:
+    """Garantit un seuil de décision sur le modèle servi (calibré si absent)."""
+    thr = getattr(model, "decision_threshold_", None)
+    if thr is not None:
+        return {"threshold": float(thr), "threshold_source": "train"}
+    if not params["train"].get("tune_threshold", True):
+        model.decision_threshold_ = float(params["evaluate"]["threshold"])
+        return {"threshold": model.decision_threshold_, "threshold_source": "params"}
+    train = pd.read_csv(ROOT / "data" / "processed" / "train.csv")
+    target = params["data"]["target"]
+    thr, cv_f1 = tune_threshold(model, train[FEATURES], train[target],
+                                params["train"]["random_state"])
+    model.decision_threshold_ = thr
+    print(f"Seuil calibré à l'export : {thr} (F1 out-of-fold {cv_f1})")
+    return {"threshold": thr, "threshold_source": "export", "threshold_cv_f1": cv_f1}
 
 
 def main() -> None:
@@ -39,7 +61,9 @@ def main() -> None:
         client = MlflowClient()
         mv = client.get_model_version_by_alias(name, "production")
         model = mlflow.sklearn.load_model(f"models:/{name}@production")
+        info.update(ensure_threshold(model, params))
         joblib.dump(model, OUT / "model.joblib")
+        client.set_model_version_tag(name, mv.version, "threshold", str(info["threshold"]))
         run = client.get_run(mv.run_id)
         info.update({
             "version": str(mv.version),
@@ -51,7 +75,9 @@ def main() -> None:
             "source": "mlflow-registry",
         })
     except Exception as exc:  # registre absent : on sert le dernier modèle entraîné
-        shutil.copy(ROOT / "models" / "model.joblib", OUT / "model.joblib")
+        model = joblib.load(ROOT / "models" / "model.joblib")
+        info.update(ensure_threshold(model, params))
+        joblib.dump(model, OUT / "model.joblib")
         source = f"models/model.joblib ({exc.__class__.__name__})"
         info.update({"version": "local", "source": source})
 

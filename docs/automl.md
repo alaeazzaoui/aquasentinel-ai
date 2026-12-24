@@ -23,7 +23,9 @@ métriques de test, modèle enregistré et tag `data_version` (hash DVC du datas
 - Le meilleur modèle déployable (critère ROC AUC) change d'un run à l'autre entre baseline et
   FLAML : FLAML cherche pendant un temps limité, ses résultats varient. Les écarts sont faibles
   (≈ 0,02 d'AUC) : le dataset est difficile.
-- Le Recall est faible au seuil 0,5 : le seuil de décision pourra être ajusté.
+- Le Recall est faible au seuil 0,5 : le seuil de décision est donc réglé (F1 maximal sur
+  des prédictions out-of-fold du train). FLAML v2 : seuil 0,35 → F1 0,598, rappel 0,785 sur
+  le test (contre 0,318 et 0,199 à 0,5).
 
 ## Étape 5 — Registre MLflow et promotion
 

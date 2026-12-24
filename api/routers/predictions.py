@@ -34,5 +34,6 @@ def predict(body: PredictInput):
     proba = model.predict(body.model_dump())
     if proba is None:
         raise HTTPException(422, "Au moins 5 des 9 paramètres sont nécessaires")
-    return {"potability_proba": round(proba, 4), "potable": proba >= 0.5,
+    return {"potability_proba": round(proba, 4), "potable": model.is_potable(proba),
+            "threshold": model.threshold,
             "model_name": model.name, "model_version": model.version}

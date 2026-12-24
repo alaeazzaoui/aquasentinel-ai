@@ -13,6 +13,8 @@ train:
   random_state: 42
   # Approches entraînées et comparées (retirer h2o pour aller plus vite)
   models: [baseline, flaml, h2o]
+  # seuil de décision maximisant le F1 out-of-fold (sinon evaluate.threshold)
+  tune_threshold: true
 
   baseline:
     impute_strategy: median
@@ -33,7 +35,7 @@ train:
     exclude_algos: [DeepLearning]
 
 evaluate:
-  threshold: 0.5
+  threshold: 0.5           # seuil par défaut (H2O, ou si tune_threshold: false)
 
 register:
   model_name: water-potability

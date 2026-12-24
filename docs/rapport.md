@@ -102,10 +102,27 @@ Jeu de test : 656 échantillons (split stratifié 80/20). Lecture :
 
 - l'AutoML gagne environ 0,02 d'AUC sur la baseline et 0,05 sur Orange ; le dataset est
   intrinsèquement difficile ;
-- FLAML a le meilleur classement (AUC) mais un rappel faible au seuil 0,5 : en exploitation, il
-  faudrait abaisser le seuil pour ne pas manquer d'eaux non conformes ;
+- FLAML a le meilleur classement (AUC) mais un rappel faible au seuil 0,5 : il ne déclare
+  « potable » que 10 % des échantillons ;
 - H2O sert de comparaison (son service demande une JVM) ; FLAML et la baseline sont déployables
   en Python pur.
+
+### Seuil de décision
+
+Le seuil n'est pas fixé à 0,5. Pour chaque modèle déployable, on retient le seuil qui
+maximise le F1 sur des prédictions *out-of-fold* (validation croisée à 5 plis) du jeu
+d'entraînement ; le jeu de test n'intervient jamais. Le seuil est attaché au modèle et suit
+tout le cycle : run MLflow (paramètre `decision_threshold`), tag de la version du registre,
+paquet de service, puis API (`threshold` dans la réponse de `/predict`). Si le modèle en
+production n'en porte pas encore, l'étape `export` le calibre de la même façon.
+
+| FLAML v2, jeu de test | Seuil | F1 | Rappel | Précision | Accuracy |
+|---|---|---|---|---|---|
+| seuil par défaut | 0,50 | 0,318 | 0,199 | 0,785 | 0,666 |
+| **seuil réglé** | **0,35** | **0,598** | **0,785** | 0,483 | 0,588 |
+
+On accepte davantage de fausses alertes « potable » pour retrouver la majorité des eaux
+potables ; le compromis se règle selon le coût métier de chaque erreur.
 
 ## 6. Registre, promotion et service
 
@@ -113,7 +130,8 @@ Jeu de test : 656 échantillons (split stratifié 80/20). Lecture :
 - **Règle de promotion** (`ml/register.py`) : un candidat devient `@production` seulement si
   ROC AUC ≥ 0,65 **et** ROC AUC ≥ celle de la production. Sinon, il est marqué `rejected` avec
   la raison. Historique réel : v1 baseline (0,675), puis v2 FLAML (0,693) promue par le
-  réentraînement.
+  réentraînement, puis v3 FLAML (0,683) **rejetée** : la recherche FLAML, limitée dans le temps,
+  n'est pas déterministe, et la règle a empêché la régression.
 - **Étape `export`** : le registre local stocke des chemins Windows absolus, illisibles depuis un
   conteneur Linux. L'étape DVC `export` produit donc un paquet autonome `models/serving/`
   (modèle, métadonnées, profil de référence pour la dérive), chargé par les conteneurs
