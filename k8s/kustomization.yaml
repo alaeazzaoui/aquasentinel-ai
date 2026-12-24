@@ -1,0 +1,15 @@
+# kubectl apply -k k8s   (après deploy.ps1 pour les ConfigMaps/Secret générés depuis .env et infra/)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: aquasentinel
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - postgres.yaml
+  - mosquitto.yaml
+  - kafka.yaml
+  - api.yaml
+  - bridge.yaml
+  - consumer.yaml
+  - simulator.yaml
+  - web.yaml

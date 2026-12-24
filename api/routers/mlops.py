@@ -4,12 +4,13 @@ import json
 from pathlib import Path
 
 import mlflow
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
-from api.deps import get_model
+from api.deps import get_engine, get_model
 from ingestion import config
+from ingestion.drift import compute_drift, recent_quality_frame
 
 router = APIRouter(prefix="/api/v1/mlops", tags=["MLOps"])
 ROOT = Path(__file__).resolve().parents[2]
@@ -77,4 +78,46 @@ def status():
     except Exception as exc:     # registre injoignable : l'API répond quand même
         out["registry_available"] = False
         out["registry_error"] = str(exc)[:300]
+    if out["production"] is None:
+        out["production"] = _bundle_info()
+    return out
+
+
+def _bundle_info() -> dict | None:
+    """Version servie depuis le paquet exporté (conteneurs sans registre MLflow)."""
+    info = _read_json(ROOT / "models" / "serving" / "model_info.json")
+    if not info:
+        return None
+    return {
+        "version": info.get("version"), "alias": "production", "approach": info.get("approach"),
+        "decision": "exported", "decision_reason": info.get("decision_reason"),
+        "data_version": info.get("data_version"), "registered_at": None,
+        "promoted_at": info.get("exported_at"), "run_id": info.get("run_id"),
+        "metrics": info.get("metrics", {}),
+    }
+
+
+@router.get("/drift", summary="Dérive des données : mesures récentes vs entraînement")
+def drift(window: int | None = Query(None, ge=50, le=10_000,
+                                     description="mesures récentes (défaut : profil)")):
+    """Calcul en direct sur les dernières mesures des stations qualité, plus l'historique
+    des réentraînements (ml/retrain.py)."""
+    out = {"available": False, "live": None,
+           "last_check": _read_json(ROOT / "reports" / "drift.json"),
+           "retrain_history": (_read_json(ROOT / "reports" / "retrain_history.json") or [])[:10]}
+    profile = _read_json(ROOT / "models" / "serving" / "reference_profile.json")
+    if not profile:
+        out["error"] = "profil de référence absent (dvc repro export)"
+        return out
+    settings = profile.get("settings", {})
+    window = window or settings.get("window", 500)
+    profile["settings"] = {**settings, "window": window}
+    try:
+        with get_engine().connect() as conn:
+            current = recent_quality_frame(conn, window, list(profile["features"]))
+    except Exception as exc:     # base injoignable : on renvoie le dernier contrôle
+        out["error"] = f"base indisponible : {exc.__class__.__name__}"
+        return out
+    out["available"] = True
+    out["live"] = compute_drift(profile, current)
     return out

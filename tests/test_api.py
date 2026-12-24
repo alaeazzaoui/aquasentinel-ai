@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from api.deps import get_engine
+from api.deps import get_engine, get_model
 from api.main import app
 
 client = TestClient(app)
@@ -19,6 +19,8 @@ def db_available() -> bool:
 
 
 needs_db = pytest.mark.skipif(not db_available(), reason="PostgreSQL indisponible")
+# en CI le modèle (suivi par DVC, remote local) n'est pas disponible
+needs_model = pytest.mark.skipif(get_model().model is None, reason="aucun modèle disponible")
 
 
 def test_health_responds():
@@ -27,6 +29,7 @@ def test_health_responds():
     assert r.json()["status"] in ("ok", "degraded")
 
 
+@needs_model
 def test_predict_returns_probability_and_disclaimer():
     r = client.post("/api/v1/predict", json={
         "ph": 7.1, "Hardness": 196, "Solids": 22000, "Chloramines": 7.1, "Sulfate": 333,
@@ -107,3 +110,16 @@ def test_cors_accepts_local_origins_on_any_port():
 
 def test_cors_rejects_foreign_origin():
     assert "access-control-allow-origin" not in _preflight("http://evil.example").headers
+
+
+def test_drift_endpoint_without_failing():
+    r = client.get("/api/v1/mlops/drift")
+    assert r.status_code == 200
+    body = r.json()
+    assert "retrain_history" in body
+    if body["available"]:
+        assert set(body["live"]["features"]) >= {"ph", "Turbidity"}
+
+
+def test_drift_endpoint_validates_window():
+    assert client.get("/api/v1/mlops/drift", params={"window": 5}).status_code == 422

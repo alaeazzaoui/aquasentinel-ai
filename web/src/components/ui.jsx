@@ -115,7 +115,7 @@ export function Kpi({ label, value, unit, hint, icon: Icon, accent = C.aqua, del
   );
 }
 
-function Badge({ color, icon: Icon, children, glow = false }) {
+export function Badge({ color, icon: Icon, children, glow = false }) {
   return (
     <span
       className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium text-ink"

@@ -1,10 +1,11 @@
 import {
-  Award, BarChart3, Boxes, Database, FlaskConical, GitBranch, History, Rocket, ShieldCheck, Sparkles,
+  Activity, Award, BarChart3, Boxes, Database, FlaskConical, GitBranch, History, Rocket, ShieldCheck, Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { C, ErrorBox, Loading, PageHeader, Panel, Segmented, Table } from "../components/ui.jsx";
+import DriftPanel from "../components/DriftPanel.jsx";
 import { Ring } from "../components/viz.jsx";
 import { api } from "../lib/api.js";
 import { fmtDateTime, fmtNum } from "../lib/format.js";
@@ -23,6 +24,7 @@ const STEPS = [
   { icon: BarChart3, title: "evaluate", sub: "ROC · PR · confusion" },
   { icon: ShieldCheck, title: "register", sub: "règle de promotion" },
   { icon: Rocket, title: "serve", sub: "API @production" },
+  { icon: Activity, title: "monitor", sub: "dérive → réentraînement" },
 ];
 
 function Stepper() {
@@ -116,13 +118,14 @@ function Comparison({ runs, productionApproach }) {
 
 export default function Mlops() {
   const { data: d, error, loading } = usePoll(api.mlops, [], 30000);
+  const { data: drift } = usePoll(api.drift, [], 30000);
   const latest = [];
   for (const r of d?.experiments ?? []) if (!latest.find((x) => x.run_name === r.run_name)) latest.push(r);
 
   return (
     <>
       <PageHeader eyebrow="MLOps" title="Cycle de vie du modèle"
-        subtitle="Données versionnées avec DVC, entraînement AutoML (FLAML et H2O) comparé à une baseline, suivi et registre dans MLflow, promotion par règle, puis service par l'API." />
+        subtitle="Données versionnées avec DVC, entraînement AutoML (FLAML et H2O) comparé à une baseline, suivi et registre dans MLflow, promotion par règle, service par l'API, puis surveillance de la dérive qui déclenche le réentraînement." />
       <ErrorBox error={error} />
       {loading && !d ? <Loading /> : d && (
         <>
@@ -152,6 +155,11 @@ export default function Mlops() {
           <Panel title="Comparaison des approches · dernier run · jeu de test" icon={BarChart3} className="mt-6" delay={180}>
             {latest.length ? <Comparison runs={latest} productionApproach={d.production?.approach} />
               : <p className="text-sm text-ink-3">Aucun run.</p>}
+          </Panel>
+
+          <Panel title="Surveillance de la dérive · mesures du réseau vs données d’entraînement" icon={Activity}
+            className="mt-6" delay={220}>
+            {drift ? <DriftPanel data={drift} /> : <Loading />}
           </Panel>
 
           <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">

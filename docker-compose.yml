@@ -1,6 +1,9 @@
 # Infrastructure AquaSentinel AI
-#   docker compose up -d            -> MQTT + Kafka + Kafka UI
+#   docker compose up -d                              -> MQTT + Kafka + Kafka UI + PostgreSQL
+#   docker compose --profile app up -d --build        -> + API, bridge, consommateur, dashboard web
+#   docker compose --profile app --profile sim up -d  -> + simulateur du réseau IoT
 # Les secrets viennent du fichier .env (jamais commité).
+# Le modèle servi vient du paquet models/serving (dvc repro export).
 
 services:
   mosquitto:
@@ -81,6 +84,94 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  # --- Services applicatifs (profil "app") : une seule image Python, plusieurs commandes ---
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: docker/python.Dockerfile
+    image: aquasentinel/python:latest
+    container_name: aqs-api
+    environment: &app-env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      MQTT_USER: ${MQTT_USER}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      MODEL_SOURCE: bundle
+      API_CORS_ORIGINS: http://localhost:5173,http://localhost:8088
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  bridge:
+    profiles: ["app"]
+    image: aquasentinel/python:latest
+    container_name: aqs-bridge
+    command: ["python", "-m", "ingestion.mqtt_kafka_bridge"]
+    environment: *app-env
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_started
+      mosquitto:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+
+  consumer:
+    profiles: ["app"]
+    image: aquasentinel/python:latest
+    container_name: aqs-consumer
+    command: ["python", "-m", "ingestion.consumer"]
+    environment: *app-env
+    healthcheck:
+      disable: true
+    depends_on:
+      bridge:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    image: aquasentinel/web:latest
+    container_name: aqs-web
+    ports:
+      - "${WEB_HOST_PORT:-8088}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # --- Simulateur du réseau IoT (profil "sim") ---
+  simulator:
+    profiles: ["sim"]
+    image: aquasentinel/python:latest
+    container_name: aqs-simulator
+    command: ["python", "-m", "simulator.run", "--sink", "mqtt"]
+    environment: *app-env
+    healthcheck:
+      disable: true
+    depends_on:
+      mosquitto:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

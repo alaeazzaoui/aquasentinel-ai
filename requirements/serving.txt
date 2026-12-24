@@ -1,0 +1,23 @@
+# Dépendances d'exécution des services (API, consommateur, bridge, simulateur).
+# Versions alignées sur l'environnement d'entraînement (environment.yml) : un modèle
+# sérialisé doit être rechargé avec les mêmes versions de scikit-learn / numpy.
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+PyYAML==6.0.5
+SQLAlchemy==2.1.10
+psycopg2-binary==2.9.13
+paho-mqtt==2.2.0
+confluent-kafka==2.16.2
+numpy==2.4.6
+pandas==3.1.2
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.6.0
+mlflow-skinny==3.19.0
+# modèles AutoML éventuellement promus (FLAML : LightGBM / XGBoost)
+flaml==2.8.0
+lightgbm==4.7.0
+xgboost-cpu==2.1.4

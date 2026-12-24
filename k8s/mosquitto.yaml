@@ -1,0 +1,52 @@
+# Broker MQTT Mosquitto 2 (authentification + ACL) ; fichiers de infra/mosquitto
+# montés depuis la ConfigMap aqs-mosquitto-config (générée par deploy.ps1).
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  labels: {app: mosquitto}
+spec:
+  selector: {app: mosquitto}
+  ports:
+    - name: mqtt
+      port: 1883
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  labels: {app: mosquitto, app.kubernetes.io/part-of: aquasentinel}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: mosquitto}
+  template:
+    metadata:
+      labels: {app: mosquitto}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2.0
+          command: ["/bin/sh", "/config-src/entrypoint.sh"]
+          ports:
+            - containerPort: 1883
+          env:
+            - name: MQTT_USER
+              valueFrom: {secretKeyRef: {name: aqs-secrets, key: MQTT_USER}}
+            - name: MQTT_PASSWORD
+              valueFrom: {secretKeyRef: {name: aqs-secrets, key: MQTT_PASSWORD}}
+          readinessProbe:
+            tcpSocket: {port: 1883}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 16Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - name: config
+              mountPath: /config-src
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: aqs-mosquitto-config

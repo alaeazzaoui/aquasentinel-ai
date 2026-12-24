@@ -1,0 +1,33 @@
+# Consommateur Kafka (groupe aqs-processor) : extensible jusqu'à 3 réplicas = 3 partitions
+# kubectl -n aquasentinel scale deployment consumer --replicas=3
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumer
+  labels: {app: consumer, app.kubernetes.io/part-of: aquasentinel}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: consumer}
+  template:
+    metadata:
+      labels: {app: consumer}
+    spec:
+      enableServiceLinks: false
+      # attend que les dépendances acceptent les connexions (évite les redémarrages au démarrage)
+      initContainers:
+        - name: wait-deps
+          image: aquasentinel/python:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-c", "import socket, sys, time\nfor t in sys.argv[1:]:\n    h, p = t.split(\":\")\n    while True:\n        try:\n            socket.create_connection((h, int(p)), 2).close(); break\n        except OSError:\n            print(\"attente\", t, flush=True); time.sleep(2)", "kafka:9092", "postgres:5432"]
+      containers:
+        - name: consumer
+          image: aquasentinel/python:latest
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "ingestion.consumer"]
+          envFrom:
+            - secretRef: {name: aqs-secrets}
+            - configMapRef: {name: aqs-config}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}

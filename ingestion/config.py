@@ -28,6 +28,8 @@ DATABASE_URL = os.getenv(
 MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
 MODEL_NAME = os.getenv("MODEL_NAME", "water-potability")
 MODEL_ALIAS = os.getenv("MODEL_ALIAS", "production")
+# registry : registre MLflow (développement) | bundle : paquet models/serving (conteneurs)
+MODEL_SOURCE = os.getenv("MODEL_SOURCE", "registry")
 
 # Règles d'alerte (hypothèses de démonstration, pas des normes réglementaires)
 POTABILITY_ALERT_BELOW = 0.30      # probabilité de potabilité sous laquelle on signale

@@ -49,7 +49,10 @@ mobile/      application mobile React Native (Expo)
 orange/      flux Orange (.ows) et captures
 data/        jeux de données (suivis par DVC)
 models/      modèles exportés (suivis par DVC)
-k8s/         manifests Kubernetes
+k8s/         manifests Kubernetes (Docker Desktop) + deploy.ps1
+docker/      image Python commune (API, ingestion, simulateur)
+requirements/ dépendances d'exécution (serving.txt) et de CI (dev.txt)
+.github/     intégration continue GitHub Actions
 tests/       tests pytest
 docs/        rapport et schémas
 ```
@@ -69,8 +72,57 @@ conda activate aquasentinel
 cp .env.example .env   # puis adapter les valeurs
 ```
 
+## Pipeline ML (DVC + MLflow)
+
+```bash
+dvc repro            # prepare → train (baseline, FLAML, H2O) → evaluate → register → export
+mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+```
+
+L'étape `export` produit `models/serving/` (modèle `@production`, ses métadonnées et le profil
+des données d'entraînement) : c'est ce paquet que servent les conteneurs (`MODEL_SOURCE=bundle`).
+
+## Surveillance de la dérive et réentraînement
+
+```bash
+python -m ml.drift               # mesures récentes du réseau vs entraînement -> reports/drift.json + MLflow
+python -m ml.retrain             # réentraîne seulement en cas de dérive
+python -m ml.retrain --force     # démonstration : réentraînement + comparaison + décision de promotion
+```
+
+Une variable dérive si sa moyenne s'écarte de plus de 0,5 écart-type de l'entraînement ou si plus
+de 10 % des valeurs sortent de l'intervalle [p1, p99] (seuils dans `params.yaml`, section `drift`).
+L'API expose le calcul en direct (`GET /api/v1/mlops/drift`), affiché dans la page MLOps.
+Démonstration : `python -m simulator.command ST-001 set_scenario gradual_drift`.
+
+## Docker
+
+```bash
+docker compose up -d                                  # MQTT, Kafka, Kafka UI, PostgreSQL
+docker compose --profile app up -d --build            # + API :8000, bridge, consommateur, web :8088
+docker compose --profile app --profile sim up -d      # + simulateur
+```
+
+## Kubernetes (Docker Desktop)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File k8s/deploy.ps1          # images + déploiement
+kubectl -n aquasentinel scale deployment consumer --replicas=3   # mise à l'échelle
+powershell -ExecutionPolicy Bypass -File k8s/deploy.ps1 -Delete
+```
+
+Détails : [k8s/README.md](k8s/README.md). API : http://localhost:30800/docs ·
+dashboard : http://localhost:30080.
+
+## Intégration continue
+
+`.github/workflows/ci.yml` : ruff + pytest, lint et build du dashboard, lint de l'app mobile,
+build des images Docker (sans push) et rendu des manifests Kubernetes.
+
 ## Limites
 
 - Les mesures des stations sont synthétiques et ne reflètent pas toute la complexité d'un réseau réel.
 - Les seuils des scénarios sont des hypothèses de simulation, pas des normes réglementaires.
 - Une anomalie détectée signale un comportement inhabituel, pas une pollution avérée.
+- Les mesures du réseau n'ont pas d'étiquette de potabilité : la dérive déclenche un
+  réentraînement sur la dernière version étiquetée du dataset, pas sur les mesures elles-mêmes.

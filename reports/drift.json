@@ -1,0 +1,104 @@
+{
+  "checked_at": "2026-12-24T02:54:11+00:00",
+  "n_current": 500,
+  "n_reference": 2620,
+  "enough_data": true,
+  "drifted_features": 0,
+  "drifted": [],
+  "evaluated_features": 9,
+  "drift_share": 0.0,
+  "drift_detected": false,
+  "max_abs_shift": 0.413,
+  "settings": {
+    "window": 500,
+    "bins": 10,
+    "min_samples": 100,
+    "mean_shift_threshold": 0.5,
+    "ood_threshold": 0.1,
+    "min_drifted_features": 1
+  },
+  "features": {
+    "ph": {
+      "status": "stable",
+      "n": 478,
+      "mean_shift_std": 0.198,
+      "ood_share": 0.0,
+      "psi": 4.853,
+      "mean_reference": 7.087744,
+      "mean_current": 7.403
+    },
+    "Hardness": {
+      "status": "moderate",
+      "n": 478,
+      "mean_shift_std": 0.413,
+      "ood_share": 0.0,
+      "psi": 4.938,
+      "mean_reference": 196.520827,
+      "mean_current": 210.0042
+    },
+    "Solids": {
+      "status": "stable",
+      "n": 478,
+      "mean_shift_std": -0.082,
+      "ood_share": 0.0,
+      "psi": 6.214,
+      "mean_reference": 21888.067749,
+      "mean_current": 21168.6243
+    },
+    "Chloramines": {
+      "status": "stable",
+      "n": 478,
+      "mean_shift_std": -0.112,
+      "ood_share": 0.0,
+      "psi": 4.955,
+      "mean_reference": 7.116362,
+      "mean_current": 6.9369
+    },
+    "Sulfate": {
+      "status": "stable",
+      "n": 478,
+      "mean_shift_std": -0.068,
+      "ood_share": 0.023,
+      "psi": 4.226,
+      "mean_reference": 333.987823,
+      "mean_current": 331.1536
+    },
+    "Conductivity": {
+      "status": "stable",
+      "n": 478,
+      "mean_shift_std": 0.033,
+      "ood_share": 0.0,
+      "psi": 5.941,
+      "mean_reference": 427.915853,
+      "mean_current": 430.6268
+    },
+    "Organic_carbon": {
+      "status": "moderate",
+      "n": 478,
+      "mean_shift_std": 0.256,
+      "ood_share": 0.0,
+      "psi": 4.571,
+      "mean_reference": 14.272735,
+      "mean_current": 15.1168
+    },
+    "Trihalomethanes": {
+      "status": "moderate",
+      "n": 478,
+      "mean_shift_std": -0.349,
+      "ood_share": 0.0,
+      "psi": 4.567,
+      "mean_reference": 66.142715,
+      "mean_current": 60.4892
+    },
+    "Turbidity": {
+      "status": "moderate",
+      "n": 478,
+      "mean_shift_std": 0.263,
+      "ood_share": 0.019,
+      "psi": 4.496,
+      "mean_reference": 3.973783,
+      "mean_current": 4.1788
+    }
+  },
+  "source": "postgres"
+}

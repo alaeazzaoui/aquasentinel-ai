@@ -90,21 +90,21 @@ stages:
     outs:
     - path: models/h2o
       hash: md5
-      md5: 6a5f395797856d299c0bad8ad6fa4038.dir
-      size: 7091250
+      md5: 3f5e35336cee47f83a90e593d92ccef4.dir
+      size: 7091225
       nfiles: 1
     - path: models/model.joblib
       hash: md5
-      md5: 68c7d5462b0e7a30bcc48dcc933961e9
-      size: 8649730
+      md5: 67c4340dc16362b80423762f34820489
+      size: 21038063
     - path: reports/h2o_leaderboard.csv
       hash: md5
-      md5: 42d898ed2f27b140d77aa7eea74cd4f6
+      md5: 64cc5b7dd502dfaf4eb7da6f7f131407
       size: 3433
     - path: reports/model_comparison.json
       hash: md5
-      md5: 19596f527f266216e7c988a18162754f
-      size: 887
+      md5: 68a0d3ef40b51610335a682e04b918a1
+      size: 885
   evaluate:
     cmd: python -m ml.evaluate
     deps:
@@ -122,8 +122,8 @@ stages:
       size: 2084
     - path: models/model.joblib
       hash: md5
-      md5: 68c7d5462b0e7a30bcc48dcc933961e9
-      size: 8649730
+      md5: 67c4340dc16362b80423762f34820489
+      size: 21038063
     params:
       params.yaml:
         evaluate:
@@ -131,20 +131,20 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: 8bc9974dfbac117bdff93eaca5e687f3
+      md5: fa8d586c3edb1f09fb657d6d4152064f
       size: 124
     - path: reports/pr.csv
       hash: md5
-      md5: 505586fe823615bdf9578faf98e9b514
-      size: 18380
+      md5: ce4cb13b582655ac7e52b375fb9c27f0
+      size: 18544
     - path: reports/predictions.csv
       hash: md5
-      md5: 8f2064afe8251ed3969c4a70eeed0a44
+      md5: 54b981fbccd9877791ee016ae24d6d13
       size: 2641
     - path: reports/roc.csv
       hash: md5
-      md5: 243d83c2d7eccd21ec26749868635b23
-      size: 4819
+      md5: cc0da314eca0c7e6aaf38cd704b43a0b
+      size: 4407
   register:
     cmd: python -m ml.register
     deps:
@@ -154,8 +154,8 @@ stages:
       size: 4381
     - path: reports/model_comparison.json
       hash: md5
-      md5: 19596f527f266216e7c988a18162754f
-      size: 887
+      md5: 68a0d3ef40b51610335a682e04b918a1
+      size: 885
     params:
       params.yaml:
         register:
@@ -165,5 +165,39 @@ stages:
     outs:
     - path: reports/registry.json
       hash: md5
-      md5: 14ddce71c02c5e63376799a67a055f88
-      size: 338
+      md5: ee3d948116028009dca16dcc9c224505
+      size: 344
+  export:
+    cmd: python -m ml.export_model
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 62fdbe10e8cb687bc93447de753d5d3d
+      size: 417456
+    - path: ingestion/drift.py
+      hash: md5
+      md5: bc087e8de7353a1d1935d9ae3fd70b64
+      size: 6222
+    - path: ml/export_model.py
+      hash: md5
+      md5: 2a65f957b8998c41f8943b90662a8364
+      size: 2834
+    - path: reports/registry.json
+      hash: md5
+      md5: ee3d948116028009dca16dcc9c224505
+      size: 344
+    params:
+      params.yaml:
+        drift:
+          window: 500
+          bins: 10
+          min_samples: 100
+          mean_shift_threshold: 0.5
+          ood_threshold: 0.1
+          min_drifted_features: 1
+    outs:
+    - path: models/serving
+      hash: md5
+      md5: 6a98603540eef7fa616fc6dc20cb49ac.dir
+      size: 21045039
+      nfiles: 3

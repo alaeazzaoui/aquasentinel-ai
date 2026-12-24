@@ -45,4 +45,5 @@ export const api = {
   predictions: (params) => request(`/api/v1/predictions/latest${qs(params)}`),
   predict: (body) => request("/api/v1/predict", { method: "POST", body: JSON.stringify(body) }),
   mlops: () => request("/api/v1/mlops/status"),
+  drift: (params) => request(`/api/v1/mlops/drift${qs(params)}`),
 };
