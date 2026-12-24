@@ -1,0 +1,6 @@
+# Configuration Wokwi pour VS Code (extension wokwi.wokwi-vscode)
+# Le firmware est compilé par build.ps1 dans wokwi/build/.
+[wokwi]
+version = 1
+firmware = 'build/sketch.ino.merged.bin'
+elf = 'build/sketch.ino.elf'
